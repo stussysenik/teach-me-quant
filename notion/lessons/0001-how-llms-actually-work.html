@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: How LLMs Actually Work</title>
+<link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+
+<h1>Lesson 1: How LLMs Actually Work</h1>
+<p><span class="tag tag-rl" style="background:#dbeafe;color:#1e40af;">LLM Architecture</span> <span class="tag tag-gt" style="background:#ede9fe;color:#5b21b6;">Context</span> <span class="tag tag-poker" style="background:#dcfce7;color:#166534;">Inference</span></p>
+
+<p>You can't shape behavior you don't understand. Before you can engineer contexts, build evals, or debug production issues, you need to know what's happening inside the model when a user hits "Send."</p>
+
+<p>This lesson covers the mental model you need — not to train models, but to <strong>predict and shape their behavior at inference time</strong>.</p>
+
+<hr>
+
+<h2>1. The Token-Level View</h2>
+
+<p>Everything an LLM does is next-token prediction. It sees a sequence of tokens and predicts the next one. That's it. The "reasoning," "creativity," "understanding" you see are emergent properties of this single operation repeated thousands of times.</p>
+
+<div class="definition">
+<strong>Token:</strong> The atomic unit an LLM processes. ~0.75 English words on average. The model's vocabulary is a fixed set of tokens (~32K–200K depending on model). Everything — prompt, instructions, user message, output — is tokenized.
+</div>
+
+<div class="recall-pause">
+<p><strong>🔄 Recall before reading:</strong> Cover the answer below. If an LLM has a 100K token vocabulary and sees the sequence "The capital of France is", what is it computing?</p>
+</div>
+
+<p>A probability distribution over all 100K tokens — which one is most likely next? It outputs " Paris" (or "Paris" — depends on tokenization).</p>
+
+<p>This is the <strong>autoregressive</strong> property: the model consumes its own output as input for the next token. One wrong token early in a response can cascade.</p>
+
+<div class="recall-pause">
+<p><strong>🔄 Implication for context engineering:</strong> If a model generates a plausible-sounding but wrong fact in token position 50, what happens in token positions 51–500?</p>
+</div>
+
+<p>The model will <strong>continue generating coherent text around the wrong fact</strong>, because the autoregressive loop commits to the error. This is why <strong>prefix-engineering</strong> (getting the first few tokens right) is so powerful.</p>
+
+<hr>
+
+<h2>2. The Attention Mechanism (What You Need to Know)</h2>
+
+<p>Attention is how the model decides which parts of the input to "focus on" when generating each token. For context engineering, the critical insight is:</p>
+
+<div class="definition">
+<strong>Attention Range:</strong> The model's context window. Current models support 8K–200K tokens. But attention is not uniform — tokens near the end of the prompt and tokens near the beginning (especially system prompt) get disproportionately high attention weight, while middle tokens get squeezed.
+</div>
+
+<div class="recall-pause">
+<p><strong>🔄 If you have a 32K context window and put the most important instruction in the middle of the prompt, what happens?</strong></p>
+</div>
+
+<p>The model is more likely to <strong>lose or forget</strong> that instruction compared to one at the start or end. This is called the <strong>"lost in the middle"</strong> phenomenon (Liu et al. 2023).</p>
+
+<p><strong>Practical implication for context engineering:</strong></p>
+<ul>
+  <li>Most important instructions → System prompt (start)</li>
+  <li>Second most important → End of context (just before the generation)</li>
+  <li>Least important reference material → Middle</li>
+</ul>
+
+<hr>
+
+<h2>3. Temperature, Top-K, Top-P — The Generation Dial</h2>
+
+<p>When a model predicts the next token, it doesn't always pick the most likely one. It samples from the probability distribution. These parameters control that sampling:</p>
+
+<table>
+  <tr><th>Parameter</th><th>What it does</th><th>Low value</th><th>High value</th></tr>
+  <tr>
+    <td><strong>Temperature</strong></td>
+    <td>Flattens or sharpens the probability distribution</td>
+    <td>0 = deterministic (always picks top token)</td>
+    <td>1+ = more random, diverse outputs</td>
+  </tr>
+  <tr>
+    <td><strong>Top-K</strong></td>
+    <td>Only sample from the top K most likely tokens</td>
+    <td>1 = greedy decoding</td>
+    <td>50+ = more diversity</td>
+  </tr>
+  <tr>
+    <td><strong>Top-P (nucleus)</strong></td>
+    <td>Sample from the smallest set of tokens whose cumulative probability exceeds P</td>
+    <td>0.1 = very focused</td>
+    <td>0.9 = broader</td>
+  </tr>
+</table>
+
+<div class="recall-pause">
+<p><strong>🔄 For an AI writing assistant (like Notion AI), do you want high or low temperature? Why?</strong></p>
+</div>
+
+<p><strong>Low to moderate temperature (0.3–0.7)</strong>. You want creativity and natural variation, but not chaos. High temperature would produce too many typos, irrelevant tangents, or broken formatting. Low temperature (0.0) would make it sound robotic and repetitive.</p>
+
+<hr>
+
+<h2>4. System Prompt vs. User Message vs. Tool Call</h2>
+
+<p>Frontier models (Claude, GPT-4, Gemini) are trained with distinct message roles. These are not just labels — they shape attention and behavior differently.</p>
+
+<table>
+  <tr><th>Role</th><th>Purpose</th><th>Attention weight</th><th>Tips</th></tr>
+  <tr>
+    <td><strong>System</strong></td>
+    <td>Sets rules, persona, constraints</td>
+    <td>High (attended to throughout)</td>
+    <td>Keep concise; put most important rules first</td>
+  </tr>
+  <tr>
+    <td><strong>User</strong></td>
+    <td>Contains the actual request</td>
+    <td>High at end (recency bias)</td>
+    <td>Structure clearly; separate instructions from data</td>
+  </tr>
+  <tr>
+    <td><strong>Assistant</strong></td>
+    <td>Model's own prior responses (in multi-turn)</td>
+    <td>Moderate</td>
+    <td>Can reinforce behavior; good for few-shot examples</td>
+  </tr>
+  <tr>
+    <td><strong>Tool/Function</strong></td>
+    <td>Defines tools the model can call</td>
+    <td>High when model needs to decide on tool use</td>
+    <td>Name clearly; describe when to use each tool</td>
+  </tr>
+</table>
+
+<div class="recall-pause">
+<p><strong>🔄 Why does putting a few-shot example in the assistant role work better than putting it in the system prompt for some models?</strong></p>
+</div>
+
+<p>Because the model's training data included many examples of <strong>user → assistant</strong> exchanges. When you embed a few-shot example within the conversation (user requests, assistant responds), it matches the model's training distribution better than raw instruction text. This is <strong>in-context learning via format matching</strong>.</p>
+
+<hr>
+
+<h2>5. The Eval Mindset</h2>
+
+<p>Every time you change a prompt or context strategy, you need to know if it helped or hurt. This is the core loop of the role:</p>
+
+<blockquote>
+<strong>Hypothesis → Change → Eval → Analyze → Ship or Revert</strong>
+</blockquote>
+
+<p>The key insight: <strong>you cannot evaluate what you cannot define.</strong> Before you change a prompt, you must know what "better" looks like and how you'll measure it.</p>
+
+<div class="recall-pause">
+<p><strong>🔄 You change a system prompt to make Notion AI more concise. What's the minimum eval you need?</strong></p>
+</div>
+
+<p>A baseline measurement (before) and after measurement of: (1) average output length, (2) a correctness score on a held-out golden dataset, (3) a user satisfaction signal (thumbs up/down rate). If you only measure length, you might make it shorter but wrong.</p>
+
+<hr>
+
+<h2>Flashcard Deck — Lesson 1</h2>
+
+<div class="mastery-legend">
+  <span><span class="dot" style="background:#3730a3;"></span> L0: Primitives</span>
+  <span><span class="dot" style="background:#1e40af;"></span> L1: Mechanics</span>
+  <span><span class="dot" style="background:#92400e;"></span> L2: Composition</span>
+  <span><span class="dot" style="background:#5b21b6;"></span> L3: Design</span>
+  <span><span class="dot" style="background:#9d174d;"></span> L4: Diagnosis</span>
+</div>
+
+<div class="flashcard-deck">
+<p class="card-count"></p>
+
+<div class="flashcard">
+<details>
+<summary>What is a token in an LLM?</summary>
+<div class="fc-answer">
+The atomic unit an LLM processes — ~0.75 English words. The model's fixed vocabulary maps text to token IDs. Everything (prompts, instructions, output) is tokenized before processing.
+<div class="fc-tags"><span class="fc-tag fc-tag-l0">L0</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>What does "autoregressive" mean for LLMs?</summary>
+<div class="fc-answer">
+The model consumes its own output as input for the next token. Each token is generated one at a time, and the sequence of generated tokens becomes the input for the next prediction. This means early errors cascade through the rest of the response.
+<div class="fc-tags"><span class="fc-tag fc-tag-l1">L1</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>What is the "lost in the middle" phenomenon?</summary>
+<div class="fc-answer">
+Tokens in the middle of a long context window receive disproportionately less attention weight than tokens at the start or end. Information placed in the middle is more likely to be ignored or forgotten by the model.
+<div class="fc-tags"><span class="fc-tag fc-tag-l2">L2</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>How does temperature affect LLM output?</summary>
+<div class="fc-answer">
+Temperature flattens or sharpens the probability distribution over next tokens. Low temperature (0) = deterministic, always picks highest-probability token. High temperature (1+) = flatter distribution, more random/diverse outputs. Creative tasks use higher temp; factual tasks use lower temp.
+<div class="fc-tags"><span class="fc-tag fc-tag-l1">L1</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>You have a 32K context window. Where should you put: (a) critical formatting rules, (b) a large reference document, (c) the user's specific request?</summary>
+<div class="fc-answer">
+(a) System prompt / start of context (highest attention).<br>
+(b) Middle of context (can afford to be forgotten).<br>
+(c) End of context / just before generation (recency bias).<br>
+This is the "lost in the middle" design pattern.
+<div class="fc-tags"><span class="fc-tag fc-tag-l3">L3</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>Why do few-shot examples placed in the assistant role often work better than in the system prompt?</summary>
+<div class="fc-answer">
+Because the model was trained on user→assistant exchange patterns. Placing examples as conversational turns matches the training distribution better than listing them as instructions. This is called "format matching" — the model's in-context learning is sensitive to structural alignment with training data.
+<div class="fc-tags"><span class="fc-tag fc-tag-l3">L3</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>You deploy a new system prompt. Thumbs-up rate drops 5% but output length drops 40%. Did you improve quality?</summary>
+<div class="fc-answer">
+Not necessarily. You need to disentangle metrics. The shorter output could be making users feel the AI is less helpful. You need additional evals: correctness on a golden dataset, task completion rate, and user retention. A single metric (length) without context is misleading — this is a classic eval design trap.
+<div class="fc-tags"><span class="fc-tag fc-tag-l4">L4</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>What is the attention mechanism doing at a high level?</summary>
+<div class="fc-answer">
+For each token being generated, attention computes a weighted sum of all other tokens in the context. Tokens that are "relevant" get higher weights. This is how the model "looks back" at the prompt, previous turns, and its own output when deciding what to generate next.
+<div class="fc-tags"><span class="fc-tag fc-tag-l0">L0</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>Why is "prefix-engineering" powerful for reducing hallucination cascades?</summary>
+<div class="fc-answer">
+Because LLMs are autoregressive: one wrong token can commit the model to a line of incorrect generation. If you engineer the first few tokens of the response (e.g., by using structured output formats or tool calls that start with a known prefix), you prevent the model from starting down a wrong path. This is a proactive strategy vs. reactive correction.
+<div class="fc-tags"><span class="fc-tag fc-tag-l4">L4</span></div>
+</div>
+</details>
+</div>
+
+<div class="flashcard">
+<details>
+<summary>What is the Model Behavior Engineer's core loop?</summary>
+<div class="fc-answer">
+Hypothesis → Change → Eval → Analyze → Ship or Revert.<br><br>
+Every change starts with a hypothesis about what will improve. The eval is designed before the change is made. Analysis determines whether the hypothesis was correct. If yes, ship; if no, revert and learn.
+<div class="fc-tags"><span class="fc-tag fc-tag-l2">L2</span></div>
+</div>
+</details>
+</div>
+
+</div>
+
+<hr>
+
+<h2>Exercise: Context Strategy Design</h2>
+
+<div class="exercise">
+<h3>Design a System Prompt for Notion AI's "Summarize Page" Feature</h3>
+<p><strong>Scenario:</strong> Notion AI has a feature that summarizes any page (could be 1 paragraph or 50 pages). Users want concise summaries but hate losing key details.</p>
+
+<p><strong>Your task:</strong> Sketch a system prompt structure. Don't write the actual prompt — write the <em>context strategy</em>:</p>
+<ol>
+  <li>What goes in the system prompt vs. user message?</li>
+  <li>How do you handle long pages (exceeding context window)?</li>
+  <li>What parameters (temperature, top-p) would you start with?</li>
+  <li>How would you eval if the summary is good?</li>
+  <li>What user feedback signal would you track in production?</li>
+</ol>
+<p><strong>Write your answers, then compare with the sample approach below.</strong></p>
+<details>
+<summary>Sample approach (no peeking)</summary>
+<div class="answer">
+1. System prompt: "You are a summarization assistant. Produce concise but comprehensive summaries. Always preserve named entities, numbers, and key claims." User message: the page content.<br>
+2. Chunk long pages into sections, summarize each, then summarize the summaries (recursive summarization).<br>
+3. Temperature ~0.3 (factual, focused). Top-P ~0.9 (some variety in phrasing).<br>
+4. Golden dataset of 100 page-summary pairs rated by humans for: completeness, conciseness, accuracy. Track F1 against key entities.<br>
+5. Edit rate (users who edit the summary), copy rate (users who copy without editing → implicit approval), thumbs up/down.
+</div>
+</details>
+</div>
+
+<hr>
+
+<h2>Primary Source</h2>
+<p>Read the <a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview">Anthropic Prompt Engineering docs</a> and <a href="https://www.promptingguide.ai/">DAIR.AI Prompt Engineering Guide</a> — these are the reference texts for the trade.</p>
+
+<p>Ask follow-up questions on anything in this lesson — the flashcards should have surfaced what's fuzzy.</p>
+
+<script src="../../assets/flashcard.js"></script>
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</body>
+</html>

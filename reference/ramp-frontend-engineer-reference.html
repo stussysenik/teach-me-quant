@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramp Frontend Engineer — Master Primer</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 820px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; background: var(--code-bg); }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "\2610  "; color: var(--muted); }
+  .pill { display:inline-block; font-size:0.7rem; font-weight:600; padding:0.1rem 0.45rem; border-radius:999px; }
+  .p-must { background:#fee2e2; color:#991b1b; }
+  .p-strong { background:#fef3c7; color:#92400e; }
+  .p-nice { background:#dcfce7; color:#166534; }
+</style>
+</head>
+<body>
+
+<h1>Ramp — Software Engineer, Frontend (Web)</h1>
+<p><span class="tag tag-gt">React / TypeScript</span> <span class="tag tag-rl">Web Performance</span> <span class="tag tag-poker">Design System (Ryu)</span> <span class="tag tag-quant">Fintech</span> <span class="tag tag-math">$142K–$175K + equity</span></p>
+
+<p>Your one-page control panel for Ramp's web frontend role. Ramp's bar: <em>"deep understanding of JavaScript, a passion for web performance, a strong eye for UI/UX."</em> You own features local→prod and build <strong>performant, beautiful interfaces</strong> for a fintech platform, contributing to their in-house design system, <strong>Ryu</strong>. This page decodes what makes you the obvious hire.</p>
+
+<hr>
+
+<h2>1. What They're Actually Buying</h2>
+
+<p>Decode the JD. Stack is <strong>TypeScript, React, styled-components, Vite</strong>, plus the internal <strong>Ryu</strong> design system. They are not hiring a Leetcode grinder or a framework tourist — they want someone with <strong>deep JS/React mastery, a genuine obsession with web performance (Core Web Vitals), and UI/UX taste</strong>, who ships clean, maintainable code and owns features to production. Fintech means <strong>correctness and data density</strong> — money is never a float, and the tables are big.</p>
+
+<table>
+  <tr><th>Pillar</th><th>What "excellent" looks like</th></tr>
+  <tr><td>React &amp; JS Mastery</td><td>You know the render/commit model, reconciliation, keys/identity, hooks rules, Suspense, and concurrent features — and can fix an unnecessary-rerender bug from a profiler flamegraph.</td></tr>
+  <tr><td>Web Performance</td><td>Core Web Vitals as a reflex: LCP, INP, CLS. Bundle budgets, code-splitting, virtualization, memoization, image/font strategy — measured, not guessed. This is the JD's stated passion.</td></tr>
+  <tr><td>TypeScript Depth</td><td>Strict types, generics, discriminated unions, inference. A type-safe API layer where invalid states don't compile — no <code>any</code>, no casting your way out.</td></tr>
+  <tr><td>Design Systems &amp; CSS</td><td>Build and consume a design system (Ryu-analog): tokens, composition, headless + styled-components, accessible primitives. Modern CSS and layout craft.</td></tr>
+  <tr><td>Fintech Rigor</td><td>Money in integer minor units, correct formatting/i18n, dense data tables, precise states. In fintech a rounding bug is a real dollar.</td></tr>
+</table>
+
+<hr>
+
+<h2>2. Defined Objectives to Excel <span style="font-size:0.8rem;color:var(--muted)">(the scorecard)</span></h2>
+
+<p>Priority legend: <span class="pill p-must">MUST</span> table-stakes &middot; <span class="pill p-strong">STRONG</span> separates you &middot; <span class="pill p-nice">EDGE</span> makes you memorable.</p>
+
+<table>
+  <tr><th>#</th><th>Objective — "I can…"</th><th>Priority</th></tr>
+  <tr><td>1</td><td>Explain React's render → commit + reconciliation, and fix an unnecessary-rerender bug from a profile.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>2</td><td>Diagnose and improve Core Web Vitals (LCP, INP, CLS) with real before/after measurements.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>3</td><td>Handle money correctly: integer minor units, formatting, rounding, locale/i18n — no float bugs.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>4</td><td>Virtualize a 10k-row financial table with sub-16ms scroll and interaction.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>5</td><td>Build an accessible, composable design-system component (headless logic + styled-components skin).</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>6</td><td>Write advanced TypeScript: a generic, type-safe API client with discriminated-union responses.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>7</td><td>Code-split and lazy-load with Vite; measure a real bundle-size / TTI win.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>8</td><td>Manage complex client state: server cache + optimistic updates + rollback on error.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>9</td><td>Meet WCAG AA in a complex form/flow: keyboard nav, focus management, ARIA, contrast.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>10</td><td>Ship a public repo + a performance case study — evidence, not claims.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+</table>
+
+<blockquote>
+<strong>The meta-objective:</strong> Ramp grades on <em>performance + craft + correctness</em>, not trivia. "I know React" is worth nothing; a 10k-row virtualized transactions table that scrolls at 60fps, is keyboard-accessible, and formats money correctly — with a profiler trace you can walk — is the interview.
+</blockquote>
+
+<hr>
+
+<h2>3. The Portfolio <span style="font-size:0.8rem;color:var(--muted)">(build in this order)</span></h2>
+
+<p>Four projects, escalating, each a public repo with a <code>README</code>, a live demo, and a short writeup. Fintech-flavored so it reads as directly relevant. Depth over breadth — one profiled, accessible dashboard beats five todo apps.</p>
+
+<table>
+  <tr><th>#</th><th>Project</th><th>Proves</th><th>Core stack</th></tr>
+  <tr>
+    <td>P1</td>
+    <td><strong>Financial Dashboard.</strong> Dense transactions table (virtualized, 10k+ rows), charts, filters — 60fps interactions, Core-Web-Vitals green, correct money formatting. Include a profiler trace in the README.</td>
+    <td>Obj 1, 2, 3, 4. The flagship — it <em>is</em> Ramp's surface.</td>
+    <td>React, TypeScript, Vite, a virtualization lib, styled-components</td>
+  </tr>
+  <tr>
+    <td>P2</td>
+    <td><strong>Mini Design System (Ryu-analog).</strong> Headless primitives + styled-components skin, design tokens, accessible components (menu, dialog, combobox), documented in Storybook.</td>
+    <td>Obj 5, 9. Directly mirrors contributing to Ryu.</td>
+    <td>React, TypeScript, styled-components, Storybook</td>
+  </tr>
+  <tr>
+    <td>P3</td>
+    <td><strong>Type-Safe API Layer.</strong> A generic client where responses are discriminated unions — success/error states are exhaustively handled and invalid states don't compile. Optimistic mutations with rollback.</td>
+    <td>Obj 6, 8. Shows TS depth and correct state management.</td>
+    <td>TypeScript, React Query/SWR, zod</td>
+  </tr>
+  <tr>
+    <td>P4</td>
+    <td><strong>Performance Case Study.</strong> Take a deliberately slow app, profile it, and fix it: code-splitting, virtualization, memoization, image/font strategy. Document before/after CWV numbers.</td>
+    <td>Obj 2, 7. Ties to their stated passion — your <em>signature</em>.</td>
+    <td>Vite, Lighthouse, React DevTools Profiler</td>
+  </tr>
+</table>
+
+<div class="definition">
+<strong>Repo quality bar (every project):</strong> a <em>live</em> demo, a Lighthouse/CWV screenshot in the README, strict TypeScript (no <code>any</code>), and an accessibility note (keyboard + screen-reader tested). Interviewers read your code more than your résumé — treat every component as production-grade under the essentialist axiom: exactly the code the UI needs, no demo-grade padding.</p>
+</div>
+
+<hr>
+
+<h2>4. How to Showcase It</h2>
+
+<table>
+  <tr><th>Surface</th><th>What to do</th></tr>
+  <tr><td>GitHub</td><td>Pin the 4 repos. Each README opens with the live demo + the CWV/Lighthouse numbers, then the interesting technical decision, then run steps.</td></tr>
+  <tr><td>Writeups</td><td>One post: "How I got a 10k-row table to 60fps — virtualization, memoization, and the re-render I killed." A performance case study is the strongest possible signal for this team.</td></tr>
+  <tr><td>Résumé bullets</td><td>Quantified + linked: "Cut LCP 4.1s→1.2s and INP 300ms→80ms on a data-dense dashboard via code-splitting + virtualization [demo][repo]."</td></tr>
+  <tr><td>Outreach</td><td>Reference Ramp's stack (React, styled-components, Vite, Ryu) and their web-performance culture. Show P1/P4 map directly onto what their frontend team ships daily.</td></tr>
+  <tr><td>Interview narrative</td><td>One 90-second story per project: the perf/craft problem, the profile that localized it, the fix, the number. Lead with a measured before/after — it proves you optimize by evidence, not vibe.</td></tr>
+</table>
+
+<h3>Signaling do's and don'ts</h3>
+<ul>
+  <li><strong>Do</strong> show measured Core Web Vitals with before/after numbers — this is Ramp's explicitly stated passion.</li>
+  <li><strong>Do</strong> handle money correctly and say why (integer minor units, banker's rounding, i18n). Fintech rigor stands out.</li>
+  <li><strong>Don't</strong> reach for a heavy state library where server-cache + local state suffices — over-engineering reads as junior.</li>
+  <li><strong>Don't</strong> ship inaccessible components. Ramp builds a design system; a keyboard trap or missing focus ring is disqualifying.</li>
+</ul>
+
+<hr>
+
+<h2>5. Interview Prep Checklist</h2>
+
+<ul class="checklist">
+  <li>Explain render vs. commit, reconciliation, and why a stable <code>key</code> preserves state and animations.</li>
+  <li>Read a React Profiler flamegraph and name the fix for an unnecessary re-render (memo, callback, structure).</li>
+  <li>Define LCP, INP, CLS; name the top two levers for each and how you'd measure them.</li>
+  <li>Explain why money is stored in integer minor units and demonstrate correct rounding + formatting.</li>
+  <li>Virtualize a long list from scratch (windowing) and explain the sub-16ms budget.</li>
+  <li>Design a headless + styled component (e.g. combobox) with full keyboard + ARIA support.</li>
+  <li>Write a generic type-safe fetch wrapper returning a discriminated union; handle every branch.</li>
+  <li>Implement an optimistic update with rollback on server error.</li>
+  <li>Code-split a route in Vite and explain what moved out of the initial bundle.</li>
+  <li>Debug a CLS jank and a hydration mismatch out loud.</li>
+</ul>
+
+<hr>
+
+<h2>6. Suggested 8–12 Week Cadence (~6–10 hrs/wk)</h2>
+
+<table>
+  <tr><th>Weeks</th><th>Focus</th><th>Artifact</th></tr>
+  <tr><td>1–3</td><td>React internals + virtualization + money handling; build the data-dense surface</td><td>P1: financial dashboard, 60fps, CWV-green</td></tr>
+  <tr><td>4–5</td><td>Design-system craft: headless primitives, tokens, styled-components, accessibility</td><td>P2: mini design system in Storybook</td></tr>
+  <tr><td>6–7</td><td>Advanced TypeScript + state management (server cache, optimistic + rollback)</td><td>P3: type-safe API layer</td></tr>
+  <tr><td>8–10</td><td>Web-performance deep dive: profiling, code-splitting, CWV optimization</td><td>P4: performance case study with before/after</td></tr>
+  <tr><td>11–12</td><td>Polish, live demos, writeups, mock live-coding + system-design (frontend) rounds</td><td>All 4 demos live + case study published</td></tr>
+</table>
+
+<hr>
+
+<p><em>Print this page. The through-line: every objective produces a <strong>fast, accessible, correct fintech UI you can profile line by line</strong> — exactly what Ramp's performance-obsessed frontend team is buying. Master the four projects and you're the obvious hire.</em></p>
+
+</body>
+</html>

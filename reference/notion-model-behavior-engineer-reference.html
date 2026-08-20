@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notion Model Behavior Engineer — Master Primer</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 820px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; background: var(--code-bg); }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "\2610  "; color: var(--muted); }
+  .pill { display:inline-block; font-size:0.7rem; font-weight:600; padding:0.1rem 0.45rem; border-radius:999px; }
+  .p-must { background:#fee2e2; color:#991b1b; }
+  .p-strong { background:#fef3c7; color:#92400e; }
+  .p-nice { background:#dcfce7; color:#166534; }
+</style>
+</head>
+<body>
+
+<h1>Notion — Model Behavior Engineer</h1>
+<p><span class="tag tag-gt">Model Behavior</span> <span class="tag tag-rl">Product Evals</span> <span class="tag tag-poker">Prompting / RAG</span> <span class="tag tag-quant">Agents &amp; Tool-Use</span> <span class="tag tag-math">Applied AI · SF Hybrid</span></p>
+
+<p>Your consolidated master primer. Notion doesn't pre-train foundation models — it makes frontier models <em>behave well inside a product</em>: Notion AI writing, Q&amp;A grounded in your workspace, autofill, and agents that take actions across pages, databases, and connectors. This role owns <strong>how the AI acts and whether it's good</strong> — accuracy, tone/voice, grounding, refusal calibration, tool-use safety — and makes it <strong>measurable and shippable</strong>. This page is the control panel: what separates a "clever prompter" from "the obvious hire," how to make each capability <em>legible</em> in an interview, and the exact portfolio that proves it.</p>
+
+<hr>
+
+<h2>1. What They're Actually Buying</h2>
+
+<p>Decode the role. It sits between applied ML, product, and eval science: <em>turn a fuzzy product-quality goal — "AI answers should cite the right page," "writing should match Notion's voice," "the agent shouldn't delete the wrong database" — into a query set, a rubric, an autorater, a human-eval loop, a dashboard, and an A/B readout, then ship the prompt / retrieval / orchestration change that moves it.</em> Notion is a <strong>product company building on top of frontier APIs</strong> (OpenAI, Anthropic, etc.), so the leverage is at the <strong>application layer</strong>, not post-training. They are not hiring a pure researcher or a pure infra engineer — they're hiring the person who makes Notion AI <em>trustworthy at scale over real user data</em>, honestly and fast.</p>
+
+<table>
+  <tr><th>Pillar</th><th>What "excellent" looks like</th></tr>
+  <tr><td>Behavior Fluency</td><td>You can name real Notion-AI failure modes and their cost: hallucination over workspace context, wrong-citation grounding, off-voice writing, over-refusal on benign edits, an agent taking a destructive action. You reason about a <strong>behavior spec</strong> for a product, not just a model.</td></tr>
+  <tr><td>Evaluation Science</td><td>Design an eval that measures the real thing (construct validity), not a proxy that games. Query-set design over realistic workspace docs, rubrics, LLM-as-judge (autoraters), human-eval loops, inter-rater agreement, statistical significance.</td></tr>
+  <tr><td>Prompting &amp; RAG</td><td>The core craft: prompt/system-message design, retrieval over a user's workspace (chunking, embeddings, reranking, citation grounding), and context assembly. You know <em>why</em> a bad answer is a retrieval bug vs. a prompt bug.</td></tr>
+  <tr><td>Agents &amp; Tool-Use</td><td>Orchestration, function/tool calling, structured output, and guardrails for actions that mutate a user's workspace. Reliability, idempotency, and "did the agent do the safe thing" as first-class evals.</td></tr>
+  <tr><td>Offline ↔ Online</td><td>Reconcile offline eval scores with online product signals (A/B tests, thumbs, retention, edit-acceptance). Reason about <em>why</em> they diverge — the single most senior skill here.</td></tr>
+</table>
+
+<hr>
+
+<h2>2. Defined Objectives to Excel <span style="font-size:0.8rem;color:var(--muted)">(the scorecard)</span></h2>
+
+<p>Priority legend: <span class="pill p-must">MUST</span> table-stakes &middot; <span class="pill p-strong">STRONG</span> separates you &middot; <span class="pill p-nice">EDGE</span> makes you memorable.</p>
+
+<table>
+  <tr><th>#</th><th>Objective — "I can…"</th><th>Priority</th></tr>
+  <tr><td>1</td><td>Write a behavior spec for a product feature (Notion Q&amp;A / writing / agent) — desired behavior, tradeoffs, and failure modes — cold.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>2</td><td>Design an eval for a fuzzy behavior (grounding/citation accuracy, voice-match, over-refusal): query set over realistic docs, rubric, autorater, human validation.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>3</td><td>Build an LLM-as-judge autorater and measure its agreement with human labels (Cohen's κ), then debug the disagreements.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>4</td><td>Build a RAG pipeline over documents (chunk → embed → retrieve → rerank → grounded, cited answer) and measure retrieval quality separately from generation.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>5</td><td>Reconcile an offline eval delta with an online A/B metric (thumbs, edit-acceptance) and reason about why they diverge (Goodhart, distribution shift).</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>6</td><td>Localize a bad answer: is it the prompt, the retrieval, the model, or an eval blind spot? Fix the right layer.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>7</td><td>Build a tool-using agent with structured output and guardrails; eval whether it takes the <em>safe, correct</em> action on a user's workspace.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>8</td><td>Reason about the statistics of an eval: sample size, confidence intervals, multiple comparisons, false-positive risk.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>9</td><td>Critique an eval for construct validity, gaming, and distribution shift — say why a "90%" is fake.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>10</td><td>Ship a public repo + short writeup for each of the above — evidence, not claims.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+</table>
+
+<blockquote>
+<strong>The meta-objective:</strong> the currency is <em>trustworthy AI behavior inside a real product</em>. "I'm good at prompting" is worth nothing; a grounded-Q&amp;A eval whose autorater you validated against human labels — and whose retrieval failures you can explain layer by layer — is worth the interview.
+</blockquote>
+
+<hr>
+
+<h2>3. The Portfolio <span style="font-size:0.8rem;color:var(--muted)">(build in this order)</span></h2>
+
+<p>Four projects, escalating, each a public GitHub repo with a <code>README</code>, a results figure, and a ~300-word writeup. This <em>is</em> your "applied model-behavior + eval experience." Depth over breadth — one validated, product-shaped eval beats ten prompt-engineering demos.</p>
+
+<table>
+  <tr><th>#</th><th>Project</th><th>Proves</th><th>Core stack</th></tr>
+  <tr>
+    <td>P1</td>
+    <td><strong>Grounded Q&amp;A over a Workspace.</strong> RAG over a doc set (chunk → embed → retrieve → rerank → cited answer). Measure retrieval quality (recall@k) <em>and</em> answer grounding/citation accuracy separately. This mirrors Notion Q&amp;A directly.</td>
+    <td>Obj 4, 6. The flagship — it <em>is</em> the product.</td>
+    <td>Python/TS, an embedding + LLM API, a vector store, matplotlib</td>
+  </tr>
+  <tr>
+    <td>P2</td>
+    <td><strong>Behavior Eval Harness + Autorater.</strong> Pick one behavior (citation accuracy, over-refusal, or voice/tone match). Build a query set, a rubric, an LLM-as-judge, then validate it against ~100 human labels (Cohen's κ) and dissect the disagreements.</td>
+    <td>Obj 2, 3, 9. Shows you don't trust an autorater blindly.</td>
+    <td>Python, an LLM API, a labeling UI (Streamlit/Gradio)</td>
+  </tr>
+  <tr>
+    <td>P3</td>
+    <td><strong>Tool-Using Agent + Safety Eval.</strong> An agent that takes actions over a mock workspace (create/edit/query a "database") via structured tool calls. Eval whether it does the <em>correct and safe</em> thing, including refusing destructive/ambiguous requests.</td>
+    <td>Obj 7, 1. You understand agent behavior, not just chat.</td>
+    <td>Python/TS, function-calling, JSON-schema/structured output</td>
+  </tr>
+  <tr>
+    <td>P4</td>
+    <td><strong>Offline ↔ Online capstone.</strong> Two prompt/RAG variants, an offline eval, and a proxy "online" metric (simulated edit-acceptance or preference). Show where they agree, where they diverge, and diagnose why — the reconciliation problem.</td>
+    <td>Obj 5, 8. Ties the thesis together — your <em>signature</em> piece.</td>
+    <td>Python, pandas, a stats layer (scipy/statsmodels)</td>
+  </tr>
+</table>
+
+<div class="definition">
+<strong>Repo quality bar (every project):</strong> reproducible (<code>requirements.txt</code> + seeded runs), one headline figure with error bars in the README, an <em>honest</em> "where this eval is gameable / where retrieval breaks" section, and clean modular code (retrieval / grader / harness / agent separated). Here, an eval you can't defend the validity of is worse than no eval — treat rigor as the product.</p>
+</div>
+
+<hr>
+
+<h2>4. How to Showcase It</h2>
+
+<table>
+  <tr><th>Surface</th><th>What to do</th></tr>
+  <tr><td>GitHub</td><td>Pin the 4 repos. Each README opens with the <em>result</em> (the scored plot + one-line claim), then method, then reproduction. Show the κ, the recall@k, and the CI — quantified rigor is the signal.</td></tr>
+  <tr><td>Writeups / Blog</td><td>One post per project ("Measuring citation grounding — and why my Q&amp;A eval was rewarding confident wrong answers"). Naming your <em>own eval's blind spot</em> is the strongest possible signal of eval maturity.</td></tr>
+  <tr><td>Résumé bullets</td><td>Quantified + linked: "Built a grounded-Q&amp;A eval; validated an LLM-judge to κ=0.71 vs human labels; raised citation accuracy 62%→84% via reranking [repo]." Every bullet = a claim + a link that backs it.</td></tr>
+  <tr><td>Cover / outreach</td><td>Reference Notion's actual surfaces — Q&amp;A, AI writing, autofill, agents/connectors — and a real behavior tradeoff by name. Connect P4 to their offline↔online problem. Show you know the product does day to day, not just "LLMs."</td></tr>
+  <tr><td>Interview narrative</td><td>One 90-second story per project: the behavior, the naive eval, the way it was gamed (or the retrieval bug that faked a "good" answer), the fix. Lead with the <em>eval that fooled you</em> — it proves you think adversarially about your own metrics.</td></tr>
+</table>
+
+<h3>Signaling do's and don'ts</h3>
+<ul>
+  <li><strong>Do</strong> separate retrieval quality from generation quality — a single blended "accuracy" hides where the bug lives and reads as junior.</li>
+  <li><strong>Do</strong> report inter-rater agreement and confidence intervals; a raw "accuracy" with no κ and no CI is not evidence.</li>
+  <li><strong>Don't</strong> present a RAG demo with no eval. Anyone can wire an embedding store; measuring whether the answer is <em>grounded</em> is the job.</li>
+  <li><strong>Don't</strong> confuse "the model scored 90%" with "the product is good." Construct validity over realistic workspace data is the interview.</li>
+</ul>
+
+<hr>
+
+<h2>5. Interview Prep Checklist</h2>
+
+<ul class="checklist">
+  <li>Write a one-paragraph behavior spec for Notion Q&amp;A: desired behavior, the helpful-vs-honest tradeoff, and three failure modes.</li>
+  <li>Define hallucination, wrong-citation grounding, over-refusal, and off-voice writing — each with a concrete Notion-AI failing example.</li>
+  <li>Design, out loud, an eval for "does the answer cite the right page": query set over realistic docs, rubric, rater, significance.</li>
+  <li>Explain a RAG pipeline end to end and separate retrieval metrics (recall@k, MRR) from generation metrics (grounding, faithfulness).</li>
+  <li>Explain LLM-as-judge, its failure modes (position bias, verbosity bias, self-preference), and how you'd control them.</li>
+  <li>Compute/interpret Cohen's κ; explain why raw agreement overstates rater reliability.</li>
+  <li>Localize a bad answer to prompt vs retrieval vs model vs eval-gap and justify the layer you'd fix first.</li>
+  <li>Design guardrails for an agent that can mutate a workspace: when should it confirm, refuse, or ask a clarifying question?</li>
+  <li>Reconcile: offline eval says +3%, online thumbs are flat — give three reasons and how you'd disambiguate.</li>
+  <li>Reason about multiple comparisons: you ran 40 prompt variants, 2 are "significant" — now what?</li>
+</ul>
+
+<hr>
+
+<h2>6. Suggested 8–12 Week Cadence (~6–10 hrs/wk)</h2>
+
+<table>
+  <tr><th>Weeks</th><th>Focus</th><th>Artifact</th></tr>
+  <tr><td>1–2</td><td>RAG fundamentals — chunking, embeddings, retrieval, reranking, citation grounding</td><td>P1 stage 1: retrieval pipeline + recall@k measured</td></tr>
+  <tr><td>3–4</td><td>Eval design, autoraters, judge biases, inter-rater agreement, small human-label study</td><td>P1 finished (grounding eval) + P2: autorater validated to a κ</td></tr>
+  <tr><td>5–7</td><td>Agents, tool/function calling, structured output, guardrails &amp; safe-action design</td><td>P3: tool-using agent + safety/correctness eval</td></tr>
+  <tr><td>8–9</td><td>Experiment stats: CIs, power, multiple comparisons; A/B &amp; product-metric fundamentals</td><td>P4 stage 1: offline eval + simulated A/B harness</td></tr>
+  <tr><td>10–12</td><td>Offline↔online reconciliation; polish + writeups; mock behavior-debug interviews</td><td>P4 capstone + all 4 writeups polished</td></tr>
+</table>
+
+<hr>
+
+<p><em>Print this page. The through-line: every objective has a repo, and every repo produces a <strong>validated measurement of a behavior in a product context</strong> — grounded, cited, safe, on-voice. That is exactly what a Model Behavior Engineer at Notion ships. Master the four projects and you don't "apply" to the role; you already do the job.</em></p>
+
+</body>
+</html>

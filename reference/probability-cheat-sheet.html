@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability &amp; EV — Quick Reference</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 800px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; background: var(--code-bg); }
+  .formula-block { margin: 0.75rem 0; }
+</style>
+</head>
+<body>
+
+<h1>Probability &amp; EV Reference</h1>
+<p><span class="tag tag-math">Quant Interview Prep</span> <span class="tag tag-math">Always Open</span></p>
+
+<p>Use this page as a quick lookup during exercises and quant interview practice. All formulas you need for EV reasoning, conditional probability, and the martingale concepts that come up in RL/game theory.</p>
+
+<hr>
+
+<h2>1. Basic Definitions</h2>
+
+<table>
+  <tr><th>Concept</th><th>Formula</th><th>When to Use</th></tr>
+  <tr>
+    <td>Probability of event</td>
+    <td>\(P(A) = \frac{|A|}{|\Omega|}\)</td>
+    <td>Equally likely outcomes</td>
+  </tr>
+  <tr>
+    <td>Expected Value (discrete)</td>
+    <td>\(\mathbb{E}[X] = \sum_i p_i x_i\)</td>
+    <td>Any decision under uncertainty</td>
+  </tr>
+  <tr>
+    <td>Expected Value (continuous)</td>
+    <td>\(\mathbb{E}[X] = \int x f(x) dx\)</td>
+    <td>Continuous outcomes (returns, prices)</td>
+  </tr>
+  <tr>
+    <td>Variance</td>
+    <td>\(\text{Var}(X) = \mathbb{E}[(X - \mu)^2] = \mathbb{E}[X^2] - \mathbb{E}[X]^2\)</td>
+    <td>Measuring risk / dispersion</td>
+  </tr>
+  <tr>
+    <td>Standard Deviation</td>
+    <td>\(\sigma_X = \sqrt{\text{Var}(X)}\)</td>
+    <td>Risk metric (same units as X)</td>
+  </tr>
+  <tr>
+    <td>Covariance</td>
+    <td>\(\text{Cov}(X,Y) = \mathbb{E}[(X - \mu_X)(Y - \mu_Y)]\)</td>
+    <td>How two variables move together</td>
+  </tr>
+  <tr>
+    <td>Correlation</td>
+    <td>\(\rho_{XY} = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y}\)</td>
+    <td>Normalized co-movement (always -1 to 1)</td>
+  </tr>
+</table>
+
+<h2>2. Rules of Expectation</h2>
+
+<table>
+  <tr><th>Rule</th><th>Formula</th><th>Notes</th></tr>
+  <tr>
+    <td>Linearity</td>
+    <td>\(\mathbb{E}[aX + bY] = a\mathbb{E}[X] + b\mathbb{E}[Y]\)</td>
+    <td>Always true. No independence needed.</td>
+  </tr>
+  <tr>
+    <td>Constant</td>
+    <td>\(\mathbb{E}[c] = c\)</td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Product (independent)</td>
+    <td>\(\mathbb{E}[XY] = \mathbb{E}[X]\mathbb{E}[Y]\)</td>
+    <td>Only if X and Y are independent</td>
+  </tr>
+  <tr>
+    <td>Law of Total Expectation</td>
+    <td>\(\mathbb{E}[X] = \mathbb{E}[\mathbb{E}[X \mid Y]]\)</td>
+    <td>The backbone of multi-stage reasoning</td>
+  </tr>
+  <tr>
+    <td>Law of Total Variance</td>
+    <td>\(\text{Var}(X) = \mathbb{E}[\text{Var}(X \mid Y)] + \text{Var}(\mathbb{E}[X \mid Y])\)</td>
+    <td>Decompose risk into within/between groups</td>
+  </tr>
+</table>
+
+<h2>3. Conditional Probability</h2>
+
+<table>
+  <tr><th>Rule</th><th>Formula</th><th>Notes</th></tr>
+  <tr>
+    <td>Conditional Probability</td>
+    <td>\(P(A \mid B) = \frac{P(A \cap B)}{P(B)}\)</td>
+    <td>Fundamental definition</td>
+  </tr>
+  <tr>
+    <td>Bayes' Theorem</td>
+    <td>\(P(A \mid B) = \frac{P(B \mid A)P(A)}{P(B)}\)</td>
+    <td>How to update beliefs with evidence</td>
+  </tr>
+  <tr>
+    <td>Law of Total Probability</td>
+    <td>\(P(B) = \sum_i P(B \mid A_i)P(A_i)\)</td>
+    <td>Marginalize over partition</td>
+  </tr>
+  <tr>
+    <td>Conditional Expectation</td>
+    <td>\(\mathbb{E}[X \mid Y=y] = \sum x \cdot P(X=x \mid Y=y)\)</td>
+    <td>EV given known information</td>
+  </tr>
+</table>
+
+<h2>4. Common Distributions</h2>
+
+<table>
+  <tr><th>Distribution</th><th>PMF / PDF</th><th>EV</th><th>Var</th><th>When</th></tr>
+  <tr>
+    <td>Bernoulli(\(p\))</td>
+    <td>\(p\) for 1, \(1-p\) for 0</td>
+    <td>\(p\)</td>
+    <td>\(p(1-p)\)</td>
+    <td>Single binary outcome</td>
+  </tr>
+  <tr>
+    <td>Binomial(\(n, p\))</td>
+    <td>\(\binom{n}{k}p^k(1-p)^{n-k}\)</td>
+    <td>\(np\)</td>
+    <td>\(np(1-p)\)</td>
+    <td>Count of successes in \(n\) trials</td>
+  </tr>
+  <tr>
+    <td>Uniform(\(a,b\))</td>
+    <td>\(\frac{1}{b-a}\)</td>
+    <td>\(\frac{a+b}{2}\)</td>
+    <td>\(\frac{(b-a)^2}{12}\)</td>
+    <td>Equal probability over interval</td>
+  </tr>
+  <tr>
+    <td>Normal(\(\mu, \sigma^2\))</td>
+    <td>\(\frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{(x-\mu)^2}{2\sigma^2}}\)</td>
+    <td>\(\mu\)</td>
+    <td>\(\sigma^2\)</td>
+    <td>Returns, errors, CLT limit</td>
+  </tr>
+  <tr>
+    <td>Exponential(\(\lambda\))</td>
+    <td>\(\lambda e^{-\lambda x}\)</td>
+    <td>\(1/\lambda\)</td>
+    <td>\(1/\lambda^2\)</td>
+    <td>Time between events</td>
+  </tr>
+  <tr>
+    <td>Poisson(\(\lambda\))</td>
+    <td>\(\frac{\lambda^k e^{-\lambda}}{k!}\)</td>
+    <td>\(\lambda\)</td>
+    <td>\(\lambda\)</td>
+    <td>Count of rare events</td>
+  </tr>
+</table>
+
+<h2>5. Martingales (Crucial for Quant)</h2>
+
+<div class="definition">
+<strong>Martingale:</strong> A sequence \(X_1, X_2, \dots\) where \(\mathbb{E}[X_{n+1} \mid X_1, \dots, X_n] = X_n\). The best prediction of the next value is the current value.
+</div>
+
+<p><strong>Why this matters:</strong> Efficient market prices are martingales (under the risk-neutral measure). RL value functions satisfy a martingale property (Bellman equation is a conditional expectation). Gambler's ruin is a martingale problem.</p>
+
+<table>
+  <tr><th>Concept</th><th>Formula</th><th>Notes</th></tr>
+  <tr>
+    <td>Martingale definition</td>
+    <td>\(\mathbb{E}[X_{n+1} \mid \mathcal{F}_n] = X_n\)</td>
+    <td>Fair game — expected future = present</td>
+  </tr>
+  <tr>
+    <td>Doob's Optional Stopping</td>
+    <td>\(\mathbb{E}[X_\tau] = \mathbb{E}[X_0]\) for bounded stopping time \(\tau\)</td>
+    <td>You can't time a martingale (in expectation)</td>
+  </tr>
+  <tr>
+    <td>Doob's Martingale Inequality</td>
+    <td>\(P(\max_{k \leq n} X_k \geq \epsilon) \leq \mathbb{E}[X_n] / \epsilon\) for nonnegative martingales</td>
+    <td>Bounds probability of large deviations</td>
+  </tr>
+</table>
+
+<h2>6. Quant Interview Classics (EV)</h2>
+
+<p><strong>Two Envelope Paradox</strong> — You pick one of two envelopes (\(X\) or \(2X\)). You open one and see \$100. Should you switch?</p>
+<p style="font-size:0.9rem; color:var(--muted);">The naive EV calculation says switching gives \(0.5 \times 50 + 0.5 \times 200 = 125 > 100\), but this is a fallacy — the expected value doesn't change. Resolution: the calculation double-counts states.</p>
+
+<p><strong>Gambler's Ruin</strong> — You have \$100, target \$200. You bet \$1 on fair coin flips (win +1, lose -1). Probability of hitting \$200 before \$0?</p>
+<p style="font-size:0.9rem; color:var(--muted);">Answer: \(\frac{100}{200} = 0.5\). For a biased coin with win probability \(p\), \(P(\text{win}) = \frac{1-(q/p)^a}{1-(q/p)^{a+b}}\).</p>
+
+<p><strong>Expected Rolls to Get 6</strong> — How many rolls of a fair die to see a 6?</p>
+<p style="font-size:0.9rem; color:var(--muted);">Answer: 6. Geometric distribution with \(p=1/6\), EV = \(1/p\).</p>
+
+<p><strong>Optimal Stopping / Secretary Problem</strong> — Interview \(n\) candidates one by one. After each, decide hire/reject. Best strategy: reject first \(n/e\) candidates, then hire the next one better than all seen.</p>
+
+<hr>
+
+<p><em>Print this page for quick reference. These formulas are the language you'll use to reason about every concept that follows.</em></p>
+
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</body>
+</html>

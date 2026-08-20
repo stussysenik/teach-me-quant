@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windmill ML Engineer — Master Primer</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 820px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; background: var(--code-bg); }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "\2610  "; color: var(--muted); }
+  .pill { display:inline-block; font-size:0.7rem; font-weight:600; padding:0.1rem 0.45rem; border-radius:999px; }
+  .p-must { background:#fee2e2; color:#991b1b; }
+  .p-strong { background:#fef3c7; color:#92400e; }
+  .p-nice { background:#dcfce7; color:#166534; }
+</style>
+</head>
+<body>
+
+<h1>Windmill (gowindmill.com) — ML Engineer</h1>
+<p><span class="tag tag-gt">Applied LLM</span> <span class="tag tag-rl">RAG / Agents</span> <span class="tag tag-poker">Eval &amp; Reliability</span> <span class="tag tag-quant">ML Infra</span> <span class="tag tag-math">NYC · In-person</span></p>
+
+<p>Your one-page control panel for shipping ML <em>into a product</em> at a ~12-person NYC startup (ex-Yext founders) building the "AI management system" for managers. This is not a research lab role — it's <strong>applied LLM engineering at startup speed</strong>: build the feature, evaluate it honestly, make it fast and cheap, ship it. Master this and you're the obvious hire.</p>
+
+<hr>
+
+<h2>1. What They're Actually Buying</h2>
+
+<p>Decode the JD: <em>"Design, build, and deploy scalable machine learning models. Fine-tune algorithms for improved accuracy and real-time performance. Develop robust ML pipelines and data infrastructure. Research cutting-edge AI techniques for product innovation."</em> Their product is an <strong>AI system for managers</strong> — LLM-powered chat, summarization of feedback/performance data, and agentic workflows in Slack. So the real job is <strong>applied LLM engineering: RAG, agents, evals, latency/cost, pipelines</strong> — owned end to end into a live surface.</p>
+
+<table>
+  <tr><th>Pillar</th><th>What "excellent" looks like</th></tr>
+  <tr><td>Applied LLM Engineering</td><td>RAG done right (chunking, embeddings, retrieval, re-ranking), agents with tool-calling, structured output, prompt design that survives contact with real data.</td></tr>
+  <tr><td>Evaluation &amp; Reliability</td><td>You never ship an LLM feature without an eval. Faithfulness/relevance metrics, LLM-as-judge, hallucination detection, guardrails, regression evals in CI.</td></tr>
+  <tr><td>Latency &amp; Cost</td><td>Real-time performance is in the JD. Streaming, caching, batching, smaller/distilled models, token budgeting — you treat p95 latency and $/request as first-class.</td></tr>
+  <tr><td>ML / Data Infra</td><td>Pipelines that ingest → transform → embed → serve at scale; data infrastructure, feature/vector stores, monitoring for drift and quality.</td></tr>
+  <tr><td>Ship Into Product</td><td>Collaborate with engineers/data scientists and land ML in a live product surface (chat, Slack). At 12 people, you own the surface — no throwing models over a wall.</td></tr>
+</table>
+
+<hr>
+
+<h2>2. Defined Objectives to Excel <span style="font-size:0.8rem;color:var(--muted)">(the scorecard)</span></h2>
+
+<p>Priority legend: <span class="pill p-must">MUST</span> table-stakes &middot; <span class="pill p-strong">STRONG</span> separates you &middot; <span class="pill p-nice">EDGE</span> makes you memorable.</p>
+
+<table>
+  <tr><th>#</th><th>Objective — "I can…"</th><th>Priority</th></tr>
+  <tr><td>1</td><td>Build a production RAG pipeline (chunk → embed → retrieve → re-rank → generate) with an eval harness attached.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>2</td><td>Design an LLM eval for a product feature: faithfulness, relevance, and a regression suite that runs in CI.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>3</td><td>Build an agent with tool-calling + structured (JSON-schema) output + guardrails against bad tool calls.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>4</td><td>Cut latency/cost: streaming, semantic caching, batching, and dropping to a smaller/distilled model with no quality loss.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>5</td><td>Fine-tune or distill a model for a task and show an accuracy <em>and</em> latency win vs a prompted baseline.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>6</td><td>Build a data/ML pipeline (ingest → transform → embed → store) that scales past a toy dataset.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>7</td><td>Reason about hallucination mitigation: grounding, citations, abstention, verification passes.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>8</td><td>Deploy and monitor a model in prod: quality, drift, latency, and cost dashboards.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>9</td><td>Ship the feature into a real surface (chat / Slack) end to end, not just a notebook.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>10</td><td>Ship a public repo + short writeup per project — evidence, not claims.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+</table>
+
+<blockquote>
+<strong>The meta-objective:</strong> at a 12-person startup, an ML engineer is judged on <em>shipped, evaluated, affordable</em> LLM features — not model novelty. "I fine-tuned a model" is worth nothing; "my RAG feature hits 0.9 faithfulness on my eval at p95 &lt; 1.5s and $0.004/query" is the interview.
+</blockquote>
+
+<hr>
+
+<h2>3. The Portfolio <span style="font-size:0.8rem;color:var(--muted)">(build in this order)</span></h2>
+
+<p>Four projects, escalating, each a public repo with a <code>README</code>, an eval result, and a ~300-word writeup. This <em>is</em> your applied-ML experience. Depth over breadth — one evaluated, cost-profiled RAG system beats five LangChain demos.</p>
+
+<table>
+  <tr><th>#</th><th>Project</th><th>Proves</th><th>Core stack</th></tr>
+  <tr>
+    <td>P1</td>
+    <td><strong>Production RAG System.</strong> Over a real document set: chunking strategy, embeddings, retrieval + re-ranking, generation with citations. Ships with a faithfulness/relevance eval harness.</td>
+    <td>Obj 1, 2, 7. The flagship — it <em>is</em> their core feature shape.</td>
+    <td>Python, an LLM API, a vector DB, an eval framework</td>
+  </tr>
+  <tr>
+    <td>P2</td>
+    <td><strong>LLM Eval + Guardrails.</strong> An LLM-as-judge grader, hallucination detection, structured-output validation, and a regression suite you'd run in CI. The "never ship blind" proof.</td>
+    <td>Obj 2, 7. Reliability is what separates a senior applied-ML eng.</td>
+    <td>Python, an LLM API, pydantic/JSON-schema, pytest</td>
+  </tr>
+  <tr>
+    <td>P3</td>
+    <td><strong>Fine-tune / Distill.</strong> A task-specific model (classification or summarization of "manager feedback") that beats a prompted baseline on accuracy <em>and</em> latency. Report both.</td>
+    <td>Obj 5, 4. You can go past prompting when the economics demand it.</td>
+    <td>PyTorch, Transformers/PEFT, W&amp;B</td>
+  </tr>
+  <tr>
+    <td>P4</td>
+    <td><strong>Agentic Feature Capstone.</strong> A tool-calling agent for a real "manager" task (e.g. draft a performance summary from data), with guardrails, monitoring, and a cost/latency dashboard — shipped into a chat/Slack surface.</td>
+    <td>Obj 3, 8, 9. Ties the thesis to their product — your <em>signature</em>.</td>
+    <td>Python, an LLM API, tool-calling, a monitoring layer</td>
+  </tr>
+</table>
+
+<div class="definition">
+<strong>Repo quality bar (every project):</strong> reproducible, an eval number in the README (faithfulness/relevance/accuracy), a <strong>latency + cost table</strong> (p50/p95, $/request), and an honest "failure modes / where it hallucinates" section. At a startup, the model that's 2% better but 5× slower and pricier loses — profile like it's your bill.</p>
+</div>
+
+<hr>
+
+<h2>4. How to Showcase It</h2>
+
+<table>
+  <tr><th>Surface</th><th>What to do</th></tr>
+  <tr><td>GitHub</td><td>Pin the 4 repos. Each README opens with the eval result <em>and</em> the latency/cost table, then method, then run steps. Numbers with units beat adjectives.</td></tr>
+  <tr><td>Writeups</td><td>One post: "Shipping a RAG feature — how I got faithfulness to 0.9 while cutting cost 5×." Showing the eval + the cost curve is the applied-ML signal.</td></tr>
+  <tr><td>Résumé bullets</td><td>Quantified + linked: "Built a RAG feature; 0.9 faithfulness on eval, p95 &lt;1.5s, $0.004/query via caching + a distilled reranker [repo]."</td></tr>
+  <tr><td>Outreach</td><td>Connect P4 to <em>their</em> product: an agent that drafts a performance/feedback summary is exactly what an "AI management system" needs. Show you understand the domain.</td></tr>
+  <tr><td>Interview narrative</td><td>One 90-second story per project: the feature, the naive version, the hallucination/latency problem, the fix, the number. Lead with the reliability bug you caught with your own eval.</td></tr>
+</table>
+
+<h3>Signaling do's and don'ts</h3>
+<ul>
+  <li><strong>Do</strong> attach an eval to every LLM feature — an unevaluated demo reads as junior.</li>
+  <li><strong>Do</strong> report latency and cost. Real-time performance is in the JD; treat p95 and $/request as headline metrics.</li>
+  <li><strong>Don't</strong> equate "it used an agent framework" with "it works." They'll ask how you know it's reliable.</li>
+  <li><strong>Don't</strong> chase model novelty. Shipped + evaluated + cheap &gt;&gt; a clever architecture with no eval.</li>
+</ul>
+
+<hr>
+
+<h2>5. Interview Prep Checklist</h2>
+
+<ul class="checklist">
+  <li>Walk a RAG pipeline end to end and name a failure mode at each stage (chunking, retrieval, generation).</li>
+  <li>Explain re-ranking and when it beats raising top-k retrieval.</li>
+  <li>Define faithfulness vs. relevance and how you'd measure each without ground-truth answers.</li>
+  <li>Explain LLM-as-judge and its biases (verbosity, position, self-preference) and how to control them.</li>
+  <li>List four hallucination-mitigation techniques and when each applies.</li>
+  <li>Design tool-calling with structured output + a guardrail for a malformed/unsafe tool call.</li>
+  <li>Cut a feature's cost 5×: name the levers (caching, batching, distillation, smaller model, prompt trimming).</li>
+  <li>Explain when to fine-tune/distill vs. stay with prompting + RAG.</li>
+  <li>Design a data pipeline to keep a vector store fresh as source documents change.</li>
+  <li>Say what you'd monitor in prod (quality, drift, latency, cost) and how you'd alert.</li>
+</ul>
+
+<hr>
+
+<h2>6. Suggested 8–12 Week Cadence (~6–10 hrs/wk)</h2>
+
+<table>
+  <tr><th>Weeks</th><th>Focus</th><th>Artifact</th></tr>
+  <tr><td>1–3</td><td>RAG fundamentals: chunking, embeddings, retrieval, re-ranking; build the harness first</td><td>P1: production RAG + eval</td></tr>
+  <tr><td>4–5</td><td>Eval science + guardrails: LLM-judge, faithfulness, structured-output validation, CI regression</td><td>P2: eval + guardrails suite</td></tr>
+  <tr><td>6–8</td><td>Fine-tuning/distillation (PEFT/LoRA) + latency/cost profiling</td><td>P3: distilled model beating a baseline on accuracy + latency</td></tr>
+  <tr><td>9–11</td><td>Agents: tool-calling, structured output, monitoring; ship into a chat/Slack surface</td><td>P4: agentic feature capstone, monitored</td></tr>
+  <tr><td>12</td><td>Polish, cost/latency tables, writeups, mock system-design + reliability rounds</td><td>All 4 writeups + dashboards polished</td></tr>
+</table>
+
+<hr>
+
+<p><em>Print this page. The through-line: every objective produces a <strong>shipped LLM feature that is evaluated, fast, and cheap</strong> — exactly what a 12-person AI startup needs from its ML engineer. Master the four projects and you already do the job.</em></p>
+
+</body>
+</html>

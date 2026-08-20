@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Swift Concurrency & Platform Architecture — OpenAI iOS</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<h1>Lesson 2: Swift Concurrency &amp; Platform Architecture</h1>
+<p><span class="tag tag-gt">OpenAI</span> <span class="tag tag-rl">Swift</span> <span class="tag tag-poker">Concurrency</span> <span class="tag tag-quant">Platform</span> <span class="tag tag-math">Staff+</span></p>
+
+<p>OpenAI's ChatGPT Mobile Infrastructure team builds the core Swift platform that dozens of product teams depend on. This lesson covers two things you'll be asked about in depth: <strong>Swift Concurrency at scale</strong> and <strong>designing platform abstractions</strong> that survive contact with real engineering teams.</p>
+
+<hr>
+
+<h2>1. Actor Isolation &amp; Reentrancy</h2>
+
+<p>OpenAI ships ChatGPT to millions of users. Every millisecond of startup time and every data race matters. Actors are your primary tool for safe concurrency — but they have sharp edges.</p>
+
+<div class="definition">
+<strong>Actor:</strong> A reference type that protects its mutable state by ensuring only one task can access it at a time. All properties and methods are implicitly isolated to the actor.
+</div>
+
+<p>Consider this pattern that <em>looks</em> safe but isn't:</p>
+
+<pre><code>actor Cache {
+    private var storage: [String: Data] = [:]
+
+    func fetch(_ key: String) async -> Data? {
+        if let cached = storage[key] { return cached }
+
+        // ⚠️ Suspension point — reentrancy!
+        let data = await network.fetch(key)
+
+        // ⚠️ State may have changed while we were suspended
+        storage[key] = data
+        return data
+    }
+}</code></pre>
+
+<p>The issue: after the <code>await</code>, another task could have already set <code>storage[key]</code>. This is <strong>actor reentrancy</strong> — actors allow reentrant calls. Always re-check state after suspension.</p>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>How would you fix the reentrancy bug in the <code>fetch</code> method above?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+Check if the key was populated during the suspension:<br><br>
+<code>if let cached = storage[key] { return cached }</code><br>
+<code>let data = await network.fetch(key)</code><br>
+<code>// Re-check after suspension</code><br>
+<code>if storage[key] == nil { storage[key] = data }</code><br><br>
+Or use a loading state to deduplicate concurrent fetches for the same key.
+</div>
+</details>
+</div>
+
+<h3>Key Rules for Actor Isolation</h3>
+<ul>
+  <li><strong>All mutable state</strong> behind actor boundaries — no leaked closures modifying actor properties</li>
+  <li><strong>Non-isolated methods</strong> marked explicitly with <code>nonisolated</code> (for computed properties that don't access actor state)</li>
+  <li><strong>Cross-actor references</strong> require <code>await</code> unless the method is <code>nonisolated</code></li>
+  <li><strong>MainActor</strong> is a global actor — use <code>@MainActor</code> on classes that update UI, not <code>DispatchQueue.main.async</code></li>
+</ul>
+
+<hr>
+
+<h2>2. Designing Platform Frameworks</h2>
+
+<p>At the Staff+ level at OpenAI, you're not shipping features — you're shipping abstractions that unblock entire teams. The key skill: translating messy real-world constraints into clean APIs.</p>
+
+<div class="definition">
+<strong>Platform framework:</strong> A library shared across multiple apps (ChatGPT, Atlas, Sora) that provides foundational capabilities — caching, state management, navigation, observability, component systems.
+</div>
+
+<h3>Framework Design Principles</h3>
+
+<ol>
+  <li><strong>Default-safe APIs</strong> — Make correct usage the path of least resistance. Wrong usage should be a compile error.</li>
+  <li><strong>Enforced contracts</strong> — Protocols with guarantees, not informal conventions. If a component <em>must</em> be used in a certain way, encode it in the type system.</li>
+  <li><strong>Observability built-in</strong> — Every framework should emit metrics, logs, and traces by default. No opt-in telemetry.</li>
+  <li><strong>Minimal dependencies</strong> — A platform framework that depends on seven other frameworks is a deployment nightmare.</li>
+  <li><strong>Testability</strong> — Dependency injection should be a first-class concern, not an afterthought.</li>
+</ol>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>You're designing a caching framework used by three apps. What's your caching strategy? Walk through the tiers, invalidation policy, and thread safety model.</p>
+<details>
+<summary>Suggested Approach</summary>
+<div class="answer">
+<strong>Tiers:</strong> Memory cache (NSCache, fast) → Disk cache (file system, medium) → Network (slow, fallback)<br><br>
+<strong>Invalidation:</strong> TTL per entry + LRU eviction + manual invalidation via notification center + stale-while-revalidate pattern<br><br>
+<strong>Thread safety:</strong> actor-based storage, async API surface, sendable value types for cache entries<br><br>
+<strong>Observability:</strong> Hit/miss rates, latency percentiles, eviction counts, disk usage — all emitted as os_log points of interest
+</div>
+</details>
+</div>
+
+<hr>
+
+<h2>3. Performance Regression Prevention</h2>
+
+<p>At OpenAI's scale, a 1% regression in crash-free rate or a 50ms increase in startup time affects millions of users. You need a system, not heroics.</p>
+
+<table>
+  <tr><th>Layer</th><th>Tool</th><th>What to Measure</th></tr>
+  <tr><td>Pre-commit</td><td>Benchmark targets in CI</td><td>Startup time, memory peak, frame rate</td></tr>
+  <tr><td>Per-build</td><td>Metric dashboards</td><td>P95 startup, crash-free rate, OOM rate</td></tr>
+  <tr><td>Release</td><td>Phased rollout + kill switch</td><td>Regression detection by cohort</td></tr>
+  <tr><td>Ongoing</td><td>os_signpost instrumentation</td><td>Custom intervals across all frameworks</td></tr>
+</table>
+
+<div class="definition">
+<strong>os_signpost:</strong> Use <code>OSLog</code> with <code>.pointsOfInterest</code> to mark important intervals. These show up in Instruments without custom tooling — every framework should emit them.
+</div>
+
+<pre><code>import OSLog
+
+let signposter = OSSignposter(subsystem: "com.openai.framework", category: .pointsOfInterest)
+
+func fetchData() async {
+    let state = signposter.beginInterval("DataFetch")
+    defer { signposter.endInterval("DataFetch", state) }
+    // ... work ...
+}</code></pre>
+
+<hr>
+
+<h2>4. The Interview Mindset</h2>
+
+<p>The OpenAI iOS interview is looking for <strong>platform thinking</strong>. They don't just want to know <em>whether</em> you can use actors — they want to know <em>how</em> you'd design a framework that hundreds of engineers use safely.</p>
+
+<blockquote>
+"When you join OpenAI, your code isn't used by millions of users on day one — it's used by hundreds of your peers. Your APIs become their constraints. Design accordingly."
+</blockquote>
+
+<h3>What's Next</h3>
+
+<p>Review the <a href="../reference/openai-ios-engineer-reference.html">OpenAI iOS Engineer reference sheet</a> for the compressed version of everything above. Then run the Anki deck to build storage strength on the individual concepts.</p>
+
+<div class="next-steps">
+<h3>Primary Sources</h3>
+<p><a href="https://developer.apple.com/documentation/swift/concurrency">Apple: Swift Concurrency</a> — The official docs. Read the actor and Task sections.</p>
+<p><a href="https://developer.apple.com/documentation/os/logging">Apple: Logging</a> — os_log and os_signpoint docs for observability.</p>
+<p><a href="https://bazel.build/">Bazel Docs</a> — Remote caching and incremental builds.</p>
+
+<h3>Follow Up</h3>
+<p>Stuck on a concurrency concept? Want to drill a specific framework design? Ask.</p>
+</div>
+
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</body>
+</html>

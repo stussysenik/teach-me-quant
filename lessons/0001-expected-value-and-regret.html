@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 1: Expected Value &amp; Regret</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<h1>Lesson 1: Expected Value &amp; Regret</h1>
+<p><span class="tag tag-math">Fundamentals</span> <span class="tag tag-gt">Game Theory</span> <span class="tag tag-rl">RL</span> <span class="tag tag-poker">Poker</span> <span class="tag tag-quant">Quant</span></p>
+
+<p>EquiLibre's edge comes from viewing financial markets as a <strong>game of imperfect information</strong> — like poker, but with money flow instead of cards. Before we touch any of that, we need the atom that powers everything: <strong>expected value</strong> and <strong>regret</strong>.</p>
+
+<hr>
+
+<h2>1. Expected Value (EV)</h2>
+
+<p><strong>Expected Value</strong> is the average outcome you'd get if you repeated a decision infinitely many times. It's the single number that captures whether a decision is good, bad, or neutral under uncertainty.</p>
+
+<div class="definition">
+<strong>Expected Value:</strong> For a random variable \(X\) taking values \(x_1, x_2, \dots, x_n\) with probabilities \(p_1, p_2, \dots, p_n\):
+\[
+\mathbb{E}[X] = \sum_{i=1}^n p_i \cdot x_i
+\]
+For continuous: \(\mathbb{E}[X] = \int_{-\infty}^{\infty} x \cdot f(x) \, dx\)
+</div>
+
+<h3>Why this is the central object in all three domains:</h3>
+
+<ul>
+  <li><strong>Poker:</strong> Every decision (call, raise, fold) has an EV. You want to maximize EV on every hand. <em>"If I raise here, what's my expected chip change?"</em></li>
+  <li><strong>Game Theory:</strong> A Nash equilibrium is a strategy profile where no player can <em>increase their EV</em> by unilaterally changing their strategy.</li>
+  <li><strong>RL:</strong> The Q-function \(Q(s,a)\) is literally the expected return (sum of future rewards) from taking action \(a\) in state \(s\).</li>
+  <li><strong>Quant Finance:</strong> Every trade has an expected P&amp;L. The Sharpe ratio is expected excess return per unit of risk. Markets are giant EV-calculation machines.</li>
+</ul>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p><strong>You're offered a bet:</strong> A fair coin flip. Heads, you win $150. Tails, you lose $100. What's the EV?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+\(\mathbb{E} = 0.5 \times 150 + 0.5 \times (-100) = 75 - 50 = \$25\)<br>
+Take the bet every time. A $25 expected profit per flip.
+</div>
+</details>
+</div>
+
+<h3>Conditional EV</h3>
+
+<p>In real decisions, the EV <em>changes based on context</em>. In poker: "What's the EV of raising, <em>given</em> that my opponent raised pre-flop?" In markets: "What's the expected return of this trade, <em>given</em> the current vol regime?"</p>
+
+<p>This is conditional expectation:</p>
+
+\[
+\mathbb{E}[X \mid Y = y] = \sum_i x_i \cdot P(X = x_i \mid Y = y)
+\]
+
+<p>The <strong>law of total expectation</strong> (critical for quant interviews):</p>
+
+\[
+\mathbb{E}[X] = \mathbb{E}[\mathbb{E}[X \mid Y]]
+\]
+
+<p>The expected value of X equals the expected value of the conditional expectation. You'll use this constantly when reasoning about multi-stage decisions.</p>
+
+<hr>
+
+<h2>2. Regret</h2>
+
+<div class="definition">
+<strong>Regret:</strong> The difference between what you actually got and what you <em>could have</em> gotten if you'd made a different choice. Formally:
+\[
+\text{Regret}(a) = \text{EV of action } a - \text{EV of action actually taken}
+\]
+</div>
+
+<p>Regret is the engine of <strong>learning</strong>. It's what drives improvement in both humans and algorithms.</p>
+
+<h3>Regret in RL</h3>
+
+<p>In RL, the <em>advantage function</em> is regret:</p>
+
+\[
+A(s,a) = Q(s,a) - V(s)
+\]
+
+<p>\(Q(s,a)\) is the expected return from taking action \(a\) in state \(s\). \(V(s)\) is the expected return from following your current policy. A positive advantage means "this action is better than average" — you <em>regret</em> not taking it more often.</p>
+
+<p><strong>Policy gradients</strong> use the advantage function to update the policy: actions with high advantage get more probability mass. The algorithm quite literally minimizes regret.</p>
+
+<h3>Regret in Game Theory (CFR)</h3>
+
+<p><strong>Counterfactual Regret Minimization</strong> is the algorithm behind superhuman poker AIs (including Pluribus). Here's the intuition at the EV level:</p>
+
+<p>In a poker hand, you reach a decision point. You could fold, call, or raise. After the hand is over, you look back counterfactually: <em>"If I had raised instead of called, what would my EV have been?"</em></p>
+
+<p>You accumulate these regrets for every decision point across thousands of hands. Then you change your strategy to reduce regret. This is literally gradient descent on regret.</p>
+
+<div class="definition">
+<strong>CFR Intuition:</strong> At each decision point, maintain counterfactual regret for each action:
+\[
+R_{\text{avg}}(a) = \frac{1}{T} \sum_{t=1}^T \left( \text{EV of taking } a \text{ at time } t - \text{EV of action actually taken} \right)
+\]
+Then set your strategy proportional to positive regret:
+\[
+\sigma(a) = \frac{\max(0, R_{\text{avg}}(a))}{\sum_{a'} \max(0, R_{\text{avg}}(a'))}
+\]
+</div>
+
+<p>This converges to a <strong>Nash equilibrium</strong>. The algorithm doesn't need to know game theory — it just minimizes regret, and Nash equilibrium falls out as a side effect. <strong>This is the key insight tying RL, game theory, and (potentially) markets together.</strong></p>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>You play a game where you can choose action A or B 100 times. You pick A each time. Action A pays $5 each time. If you'd picked B every time, you'd have made $8 per play. What's your average regret per round, and what's your total regret?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+Average regret per round: \(8 - 5 = \$3\)<br>
+Total regret: \(100 \times 3 = \$300\)<br>
+CFR would shift strategy toward B next time.
+</div>
+</details>
+</div>
+
+<hr>
+
+<h2>3. The Bridge: EV + Regret = Learning</h2>
+
+<p>Here's the single paragraph that connects everything EquiLibre does:</p>
+
+<blockquote>
+Markets are repeated games of imperfect information. To win, you need to (1) accurately estimate the EV of each decision, (2) measure your regret when you get it wrong, and (3) update your strategy to minimize future regret. This is simultaneously:<br><br>
+— <strong>Reinforcement learning</strong> (value estimation → advantage → policy update)<br>
+— <strong>Game-theoretic learning</strong> (counterfactual regret → Nash equilibrium)<br>
+— <strong>Good quant research</strong> (trade idea → backtest → P&amp;L attribution → refine)
+</blockquote>
+
+<hr>
+
+<h2>Exercise: Your First Regret-Minimizing Algorithm</h2>
+
+<div class="exercise">
+<h3>Rock-Paper-Scissors with Regret Matching</h3>
+<p>Implement regret matching for Rock-Paper-Scissors. You'll play against an opponent who plays a fixed strategy: 60% Rock, 30% Paper, 10% Scissors.</p>
+
+<ol>
+  <li>Start with uniform probabilities for your actions: [1/3, 1/3, 1/3] for [Rock, Paper, Scissors]</li>
+  <li>For each round:
+    <ul>
+      <li>Sample your action from your current strategy</li>
+      <li>Compute what you <em>would have</em> gotten for each action (counterfactual EVs)</li>
+      <li>Update cumulative regret for each action</li>
+      <li>Update your strategy: set action probability proportional to positive regret</li>
+    </ul>
+  </li>
+  <li>Run for 10,000 rounds. What strategy does your algorithm converge to?</li>
+</ol>
+</div>
+
+<p><strong>Hint:</strong> Rock beats Scissors. Scissors beats Paper. Paper beats Rock. If they play mostly Rock, what should you play?</p>
+
+<p>If you want to code this (recommended — you can use <a href="https://claude.ai">Claude</a> to help you iterate fast):</p>
+
+<pre><code>import random
+
+def regret_matching_rps(opponent_strategy, n_rounds=10000):
+    # opponent_strategy = [p_rock, p_paper, p_scissors]
+    actions = ['R', 'P', 'S']
+    payoff_matrix = {
+        ('R','R'): 0, ('R','P'): -1, ('R','S'): 1,
+        ('P','R'): 1, ('P','P'): 0, ('P','S'): -1,
+        ('S','R'): -1, ('S','P'): 1, ('S','S'): 0,
+    }
+
+    cumulative_regret = [0.0, 0.0, 0.0]
+    strategy = [1/3, 1/3, 1/3]
+
+    for _ in range(n_rounds):
+        # YOUR CODE HERE
+        pass
+</code></pre>
+
+<p>Try to write it yourself, then use Claude to check or refine. The act of coding regret matching is worth more than reading 10 papers about it.</p>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>You now have the two fundamental concepts that everything else builds on. Next lesson: <strong>Nash Equilibrium</strong> — what it is, why it matters, and how it emerges naturally from regret minimization.</p>
+
+<div class="next-steps">
+<h3>Primary Source</h3>
+<p>Read Sutton &amp; Barto Ch. 1–2 (free: <a href="http://incompleteideas.net/book/the-book-2nd.html">incompleteideas.net/book</a>). The first two chapters ground EV and regret in the RL context. For the game theory side, read <a href="http://modelai.gettysburg.edu/2013/cfr/cfr.pdf">Neller &amp; Lanctot's CFR tutorial</a> (sections 1–3).</p>
+
+<h3>Follow up</h3>
+<p>Stuck? Confused? Want to go deeper on any part of this? Ask. That's what this teaching session is for.</p>
+</div>
+
+<script>
+// MathJax for LaTeX rendering
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</body>
+</html>

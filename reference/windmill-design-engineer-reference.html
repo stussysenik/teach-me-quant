@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windmill Design Engineer — Master Primer</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 820px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; background: var(--code-bg); }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "\2610  "; color: var(--muted); }
+  .pill { display:inline-block; font-size:0.7rem; font-weight:600; padding:0.1rem 0.45rem; border-radius:999px; }
+  .p-must { background:#fee2e2; color:#991b1b; }
+  .p-strong { background:#fef3c7; color:#92400e; }
+  .p-nice { background:#dcfce7; color:#166534; }
+</style>
+</head>
+<body>
+
+<h1>Windmill (gowindmill.com) — Design Engineer</h1>
+<p><span class="tag tag-gt">Design + Code</span> <span class="tag tag-rl">AI Chat UX</span> <span class="tag tag-poker">React / Remix</span> <span class="tag tag-quant">B2B SaaS</span> <span class="tag tag-math">NYC · In-person</span></p>
+
+<p>Your one-page control panel for the rare hybrid role: <strong>design it in Figma <em>and</em> ship it in production React.</strong> Windmill is a ~12-person NYC startup (ex-Yext founders) building the "AI management system" for managers — you'd own critical user journeys end to end and ship nightly. This page decodes exactly what makes you the obvious hire.</p>
+
+<hr>
+
+<h2>1. What They're Actually Buying</h2>
+
+<p>Decode the JD: <em>"Own critical user journeys end-to-end from research through shipping. Design and prototype AI chat experiences that feel fast, useful, and trustworthy."</em> They want one person who erases the design↔engineering handoff — <strong>mastery of Figma AND strong front-end (React, TypeScript, modern CSS, accessibility)</strong>, a portfolio with <em>code samples</em>, and 4+ years shipping B2B SaaS. The differentiator is <strong>taste plus the ability to ship it yourself at startup speed.</strong></p>
+
+<table>
+  <tr><th>Pillar</th><th>What "excellent" looks like</th></tr>
+  <tr><td>Design Craft</td><td>Figma mastery + systems thinking: tokens, variants, auto-layout, a real component library. You design the interaction, not just the screen.</td></tr>
+  <tr><td>Front-End Engineering</td><td>Production React + TypeScript, <strong>Remix</strong> (loaders/actions, nested routing, progressive enhancement), <strong>Tailwind</strong>, modern CSS. You ship the pixel-perfect thing yourself.</td></tr>
+  <tr><td>AI Chat UX</td><td>Streaming responses that feel <em>instant</em>; trust affordances (citations, uncertainty, undo, "why did it say that"); optimistic UI; graceful error/edge states. "Fast, useful, trustworthy" is the literal bar.</td></tr>
+  <tr><td>Rich-Text &amp; Real-Time</td><td><strong>TipTap</strong> (ProseMirror) editors and <strong>Yjs</strong> CRDT collaboration — multi-cursor, conflict-free editing. Their stack names both.</td></tr>
+  <tr><td>Product Sense</td><td>Own conversion funnels, define success metrics, run experiments on what you ship. Design engineering here is a <em>business</em> role, not a decorative one.</td></tr>
+</table>
+
+<hr>
+
+<h2>2. Defined Objectives to Excel <span style="font-size:0.8rem;color:var(--muted)">(the scorecard)</span></h2>
+
+<p>Priority legend: <span class="pill p-must">MUST</span> table-stakes &middot; <span class="pill p-strong">STRONG</span> separates you &middot; <span class="pill p-nice">EDGE</span> makes you memorable.</p>
+
+<table>
+  <tr><th>#</th><th>Objective — "I can…"</th><th>Priority</th></tr>
+  <tr><td>1</td><td>Build a streaming AI chat UI in React that feels instant: token streaming + optimistic send + skeleton/typing states.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>2</td><td>Design a component in Figma and implement it 1:1 in React + Tailwind, fully accessible.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>3</td><td>Ship a Remix route with a loader + action and progressive enhancement (works before JS hydrates).</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>4</td><td>Build a TipTap rich-text editor with a custom extension (slash menu, mention, or AI block).</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>5</td><td>Design AI trust affordances: citations, streaming, "regenerate/undo," visible uncertainty.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>6</td><td>Meet WCAG AA: keyboard nav, focus management, ARIA, contrast — in a real flow, not a checkbox.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>7</td><td>Add Yjs real-time collaboration (multi-cursor, presence) to an editor.</td><td><span class="pill p-nice">EDGE</span></td></tr>
+  <tr><td>8</td><td>Instrument a conversion funnel and run an A/B experiment, then read the result honestly.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>9</td><td>Build a Slack surface (Block Kit modal + notification) — their product lives in Slack.</td><td><span class="pill p-nice">EDGE</span></td></tr>
+  <tr><td>10</td><td>Ship a public portfolio: live demos + code + the design rationale behind each decision.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+</table>
+
+<blockquote>
+<strong>The meta-objective:</strong> prove you close the handoff. A designer who "can code a little" and an engineer who "has taste" both lose to the person whose portfolio shows a <em>Figma file next to the shipped React that matches it pixel-for-pixel, accessible, at 60fps.</em>
+</blockquote>
+
+<hr>
+
+<h2>3. The Portfolio <span style="font-size:0.8rem;color:var(--muted)">(build in this order)</span></h2>
+
+<p>Four projects, each a <strong>live demo + public repo + a short design-rationale writeup</strong>. Windmill explicitly asks for code samples "demonstrating decisions and outcomes." Depth over breadth — one polished AI chat that feels magical beats five dribbble shots.</p>
+
+<table>
+  <tr><th>#</th><th>Project</th><th>Proves</th><th>Core stack</th></tr>
+  <tr>
+    <td>P1</td>
+    <td><strong>AI Chat Interface.</strong> Streaming responses, optimistic send, typing/skeleton states, trust affordances (citations, regenerate, uncertainty). Designed in Figma first, shipped 1:1.</td>
+    <td>Obj 1, 5, 2. The flagship — it <em>is</em> their core surface.</td>
+    <td>React, TypeScript, Tailwind, SSE/streaming</td>
+  </tr>
+  <tr>
+    <td>P2</td>
+    <td><strong>Collaborative Rich-Text Editor.</strong> TipTap editor with a custom extension (slash menu / AI block) + Yjs multi-cursor real-time collaboration and presence.</td>
+    <td>Obj 4, 7. Directly mirrors their TipTap + Yjs stack.</td>
+    <td>TipTap (ProseMirror), Yjs, React, TypeScript</td>
+  </tr>
+  <tr>
+    <td>P3</td>
+    <td><strong>Figma → Coded Design System.</strong> A small token-driven component library: designed in Figma with variables/variants, implemented accessible in React + Tailwind, documented in Storybook.</td>
+    <td>Obj 2, 6. The handoff-closing proof.</td>
+    <td>Figma, React, Tailwind, Storybook</td>
+  </tr>
+  <tr>
+    <td>P4</td>
+    <td><strong>Onboarding-Funnel Capstone.</strong> A Remix app onboarding flow, instrumented end to end, with one shipped A/B experiment and a writeup of the conversion result.</td>
+    <td>Obj 3, 8. Ties craft to business outcomes — your <em>signature</em>.</td>
+    <td>Remix, React, TypeScript, Tailwind, an analytics layer</td>
+  </tr>
+</table>
+
+<div class="definition">
+<strong>Portfolio quality bar (every project):</strong> a <em>live</em> URL (not a video), a public repo, and a 200-word note on <em>why</em> each design decision was made and what it cost. Show the Figma alongside the shipped result. Perceived performance (streaming, optimistic UI, skeletons) is graded as harshly as real performance — a fast-feeling UI is the deliverable.</p>
+</div>
+
+<hr>
+
+<h2>4. How to Showcase It</h2>
+
+<table>
+  <tr><th>Surface</th><th>What to do</th></tr>
+  <tr><td>Portfolio site</td><td>Lead with the <em>live</em> AI chat demo — they'll judge feel in 10 seconds. Each case study: the problem, the Figma, the shipped code, the outcome.</td></tr>
+  <tr><td>GitHub</td><td>Pin the 4 repos. Clean commit history signals "ships nightly." READMEs open with a GIF of the interaction, then the stack, then run steps.</td></tr>
+  <tr><td>Writeups</td><td>One post: "Designing an AI chat that feels trustworthy — the four affordances that did it." Teaching the <em>why</em> is the design-engineer signal.</td></tr>
+  <tr><td>Résumé bullets</td><td>Design + engineering + outcome: "Designed and shipped a streaming chat UI (Figma → React); cut perceived latency to ~0 via optimistic UI [demo][repo]."</td></tr>
+  <tr><td>Interview narrative</td><td>One 90-second story per project: the user problem, the design bet, the engineering constraint you hit, the shipped result. Lead with a tradeoff you <em>owned end to end</em>.</td></tr>
+</table>
+
+<h3>Signaling do's and don'ts</h3>
+<ul>
+  <li><strong>Do</strong> ship live demos — a design engineer who only links Figma reads as "designer," one who only links repos reads as "engineer." Show both, joined.</li>
+  <li><strong>Do</strong> obsess over perceived performance and trust in AI UX — that's the literal JD language ("fast, useful, trustworthy").</li>
+  <li><strong>Don't</strong> hand-wave accessibility. "Mastery of Figma" + "accessibility" are both in the JD; a keyboard trap in your demo is disqualifying.</li>
+  <li><strong>Don't</strong> show 12 half-built screens. Four shipped, explained, accessible surfaces win.</li>
+</ul>
+
+<hr>
+
+<h2>5. Interview Prep Checklist</h2>
+
+<ul class="checklist">
+  <li>Build, live, a chat message list with token streaming and an optimistic pending state.</li>
+  <li>Explain optimistic UI vs. streaming vs. skeletons — when each is the right perceived-perf tool.</li>
+  <li>Take a Figma component and code it accessibly in React + Tailwind, from scratch, on a call.</li>
+  <li>Explain Remix loaders/actions and progressive enhancement — why a form works before JS loads.</li>
+  <li>Describe how TipTap/ProseMirror represents a document and how you'd add a custom node.</li>
+  <li>Explain how Yjs (CRDT) resolves concurrent edits without a central lock.</li>
+  <li>Name the four affordances that make an AI response feel trustworthy and why each matters.</li>
+  <li>Manage focus for a modal/command-palette: trap, restore, escape, ARIA roles.</li>
+  <li>Design an A/B test for an onboarding step and state how you'd call the winner.</li>
+  <li>Critique a bad AI chat UX you've seen and redesign one interaction out loud.</li>
+</ul>
+
+<hr>
+
+<h2>6. Suggested 8–12 Week Cadence (~6–10 hrs/wk)</h2>
+
+<table>
+  <tr><th>Weeks</th><th>Focus</th><th>Artifact</th></tr>
+  <tr><td>1–3</td><td>AI chat UX + streaming/optimistic React; design the surface in Figma first</td><td>P1: live AI chat demo</td></tr>
+  <tr><td>4–6</td><td>TipTap deep dive + a custom extension; then Yjs collaboration</td><td>P2: collaborative editor with multi-cursor</td></tr>
+  <tr><td>7–8</td><td>Design tokens/variables, accessible React components, Storybook</td><td>P3: Figma → coded design system</td></tr>
+  <tr><td>9–10</td><td>Remix (loaders/actions, progressive enhancement) + analytics/experiments</td><td>P4: instrumented onboarding funnel + A/B</td></tr>
+  <tr><td>11–12</td><td>Polish, portfolio site, writeups, mock design-critique + live-code rounds</td><td>Portfolio site + all 4 case studies live</td></tr>
+</table>
+
+<hr>
+
+<p><em>Print this page. The whole strategy: every objective produces a <strong>shipped, live, accessible surface designed and built by you</strong> — the exact proof that you close the design↔engineering handoff Windmill is hiring for. That is what makes you the obvious hire.</em></p>
+
+</body>
+</html>

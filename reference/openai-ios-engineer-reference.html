@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenAI iOS Engineer — Interview Reference</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 800px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; background: var(--code-bg); }
+  .slim-table td { padding: 0.35rem 0.75rem; font-size: 0.85rem; }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "☐ "; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>OpenAI iOS Engineer — ChatGPT Mobile Infrastructure</h1>
+<p><span class="tag tag-quant">Staff+</span> <span class="tag tag-gt">Swift</span> <span class="tag tag-rl">Platform</span> <span class="tag tag-poker">Infrastructure</span> <span class="tag tag-math">$185K-$385K</span></p>
+
+<p>Quick-reference for the OpenAI iOS Engineer interview. Use alongside the Anki deck and lessons for targeted prep.</p>
+
+<hr>
+
+<h2>1. Role Snapshot</h2>
+
+<table>
+  <tr><th>Dimension</th><th>Detail</th></tr>
+  <tr><td>Team</td><td>ChatGPT Mobile Infrastructure — core Swift platform for ChatGPT, Atlas, Sora</td></tr>
+  <tr><td>Level</td><td>Staff+ (equivalent to Senior/Staff iOS Engineer)</td></tr>
+  <tr><td>Comp</td><td>$185K – $385K + equity</td></tr>
+  <tr><td>Locations</td><td>San Francisco, New York City, Seattle</td></tr>
+  <tr><td>Focus</td><td>Frameworks, performance, CI/build, AI dev productivity, reliability</td></tr>
+</table>
+
+<h2>2. Interview Topics</h2>
+
+<table>
+  <tr><th>Area</th><th>Weight</th><th>Key Concepts</th></tr>
+  <tr>
+    <td>Swift Concurrency</td>
+    <td>High</td>
+    <td>actors, async/await, task groups, Sendable, @MainActor, unstructured tasks, task locals, cancellation</td>
+  </tr>
+  <tr>
+    <td>Architecture</td>
+    <td>High</td>
+    <td>framework design, caching, state management, observability, navigation, component systems, DI</td>
+  </tr>
+  <tr>
+    <td>Performance</td>
+    <td>High</td>
+    <td>startup time, responsiveness, memory, battery, Instruments, os_signpost, regression detection</td>
+  </tr>
+  <tr>
+    <td>Reliability</td>
+    <td>High</td>
+    <td>crash reduction, error handling, release process, phased rollouts, feature flags</td>
+  </tr>
+  <tr>
+    <td>CI & Build</td>
+    <td>Medium</td>
+    <td>Bazel, BUILD files, remote caching, test sharding, incremental builds</td>
+  </tr>
+  <tr>
+    <td>AI Dev Productivity</td>
+    <td>Medium</td>
+    <td>Codex agent skills, prompt patterns, AI code review, automation</td>
+  </tr>
+  <tr>
+    <td>Leadership</td>
+    <td>Medium</td>
+    <td>cross-team execution, RFCs, stakeholder communication, risk identification</td>
+  </tr>
+</table>
+
+<h2>3. Swift Concurrency Refresher</h2>
+
+<div class="definition">
+<strong>actor</strong> — A reference type that protects its state from data races. All mutable state is isolated to the actor. Only one task can access the actor's state at a time.
+</div>
+
+<table>
+  <tr><th>Concept</th><th>Definition</th><th>Usage</th></tr>
+  <tr><td>async let</td><td>Bind a child task inline</td><td><code>async let result = fetch()</code></td></tr>
+  <tr><td>Task { }</td><td>Create unstructured task</td><td>Fire-and-forget from sync context</td></tr>
+  <tr><td>TaskGroup</td><td>Dynamic fan-out concurrency</td><td><code>withThrowingTaskGroup</code></td></tr>
+  <tr><td>@MainActor</td><td>Dispatch to main queue</td><td>Mark UI-updating methods</td></tr>
+  <tr><td>globalActor</td><td>Custom actor that all instances of a type share</td><td><code>@globalActor actor MyActor</code></td></tr>
+  <tr><td>Sendable</td><td>Type safe to pass across concurrency boundaries</td><td>Value types, @unchecked Sendable</td></tr>
+  <tr><td>AsyncSequence</td><td>Async variant of Sequence</td><td><code>for try await item in stream</code></td></tr>
+  <tr><td>TaskLocal</td><td>Scoped value propagated across async tasks</td><td><code>@TaskLocal static var id</code></td></tr>
+</table>
+
+<h3>Key Pitfalls</h3>
+<ul>
+  <li><strong>Actor reentrancy</strong> — An actor can suspend and let other tasks run. Always re-check state after <code>await</code>.</li>
+  <li><strong>Priority inversion</strong> — A lower-priority task can block a higher-priority one if they share a resource.</li>
+  <li><strong>Task cancellation</strong> — Must be cooperative. Check <code>Task.isCancelled</code> or call <code>try Task.checkCancellation()</code>.</li>
+</ul>
+
+<h2>4. Performance Engineering</h2>
+
+<table>
+  <tr><th>Metric</th><th>Tool</th><th>Target</th></tr>
+  <tr><td>App startup (pre-main)</td><td>Instruments — App Launch</td><td>&lt;400ms cold start</td></tr>
+  <tr><td>Frame rate</td><td>Instruments — Core Animation</td><td>60fps (16.7ms/frame)</td></tr>
+  <tr><td>Memory footprint</td><td>Instruments — Allocations</td><td>&lt;300MB peak</td></tr>
+  <tr><td>Battery impact</td><td>Xcode Energy Organizer</td><td>Low impact</td></tr>
+  <tr><td>Disk I/O</td><td>Instruments — File Activity</td><td>Minimize main thread I/O</td></tr>
+</table>
+
+<div class="definition">
+<strong>os_signpost</strong> — Lightweight, always-on instrumentation points. Use <code>OSLog</code> with <code>.pointsOfInterest</code> to mark important intervals, then visualize in Instruments.
+</div>
+
+<h2>5. Bazel / Build System</h2>
+
+<table>
+  <tr><th>Concept</th><th>Description</th></tr>
+  <tr><td>BUILD file</td><td>Declares targets (swift_library, ios_unit_test, etc.) in each package</td></tr>
+  <tr><td>Remote cache</td><td>Shares build artifacts across machines (buildbarn, nginx cache)</td></tr>
+  <tr><td>Action cache</td><td>Caches individual build actions by hash — avoids re-running</td></tr>
+  <tr><td>Incremental builds</td><td>Only rebuild changed targets and their dependents</td></tr>
+  <tr><td>Test sharding</td><td>Splits test suite across parallel runners</td></tr>
+  <tr><td>Bazel + Xcode</td><td>rules_ios, xcodeproj generation, Tulsi (legacy)</td></tr>
+</table>
+
+<h2>6. AI Developer Productivity</h2>
+
+<table>
+  <tr><th>Pattern</th><th>Description</th></tr>
+  <tr><td>Codex agent skills</td><td>Composable units of AI capability — code review, refactoring, test generation</td></tr>
+  <tr><td>Prompt patterns</td><td>Chain-of-thought, few-shot, structured output for code generation</td></tr>
+  <tr><td>Guardrails</td><td>Safety, correctness, and style checks on AI-generated code</td></tr>
+  <tr><td>Feedback loops</td><td>Human-in-the-loop, preference learning from code review decisions</td></tr>
+  <tr><td>Sandboxing</td><td>Isolated execution environment for agent actions</td></tr>
+</table>
+
+<h2>7. Interview Prep Checklist</h2>
+
+<ul class="checklist">
+  <li>Can you design a caching framework from scratch? (hot/cold tiers, invalidation, thread safety)</li>
+  <li>Can you profile a cold-start regression and bisect the cause?</li>
+  <li>Can you explain actor reentrancy and how to prevent state corruption?</li>
+  <li>Can you design a feature flag system that supports phased rollouts?</li>
+  <li>Can you walk through how Bazel resolves a dependency graph and what affects cache hits?</li>
+  <li>Can you design an observability framework (metrics + logging + tracing)?</li>
+  <li>Can you describe how you'd build a Codex agent skill for automated code review?</li>
+  <li>Can you lead a cross-team RFC process for a new shared framework?</li>
+</ul>
+
+<hr>
+
+<p><em>Print this page for quick reference. Pair with the Anki deck and interview lessons for structured prep.</em></p>
+
+</body>
+</html>

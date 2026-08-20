@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenAI Model Behavior Engineer — Master Primer</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 820px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; background: var(--code-bg); }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "\2610  "; color: var(--muted); }
+  .pill { display:inline-block; font-size:0.7rem; font-weight:600; padding:0.1rem 0.45rem; border-radius:999px; }
+  .p-must { background:#fee2e2; color:#991b1b; }
+  .p-strong { background:#fef3c7; color:#92400e; }
+  .p-nice { background:#dcfce7; color:#166534; }
+</style>
+</head>
+<body>
+
+<h1>OpenAI — Model Behavior Engineer</h1>
+<p><span class="tag tag-gt">Model Behavior</span> <span class="tag tag-rl">Evals</span> <span class="tag tag-poker">Post-Training / RLHF</span> <span class="tag tag-quant">Data Pipelines</span> <span class="tag tag-math">$255K–$405K + equity</span></p>
+
+<p>Your consolidated master primer. The Model Behavior team decides <em>how the model acts</em> — helpfulness, honesty, refusal calibration, tone, sycophancy — and makes it <strong>measurable and improvable</strong>. This page is the control panel: what separates a "smart applicant" from "the obvious hire," how to make each capability <em>legible</em> in an interview, and the exact portfolio that proves it. Master this and the role is yours to lose.</p>
+
+<hr>
+
+<h2>1. What They're Actually Buying</h2>
+
+<p>Decode the JD. The role sits between research, product, and safety: <em>"design and build systems to understand how users engage with models, identify where models fall short, and build launch-blocking evaluations for model behavior."</em> They are <strong>not</strong> hiring a pure researcher or a pure infra engineer. They're hiring the person who turns a fuzzy behavior goal ("stop being sycophantic," "refuse less on benign medical questions") into a <strong>query set, a rubric, an autorater, a human-eval loop, a dashboard, and an A/B readout</strong> — fast, honestly, and at OpenAI's scale.</p>
+
+<table>
+  <tr><th>Pillar</th><th>What "excellent" looks like</th></tr>
+  <tr><td>Behavior Fluency</td><td>You've internalized the <strong>Model Spec</strong>: the instruction hierarchy (platform &gt; developer &gt; user), helpful-vs-safe tradeoffs, over-refusal vs under-refusal, sycophancy, honesty/calibration, tone. You can name a real behavior failure and its cost.</td></tr>
+  <tr><td>Evaluation Science</td><td>Design an eval that actually measures the thing (construct validity), not a proxy that games. Query-set design, rubrics, LLM-as-judge (autoraters), human-eval loops, inter-rater agreement, statistical significance.</td></tr>
+  <tr><td>Engineering</td><td>Eval harnesses, data pipelines, observability/dashboards, rater tooling, telemetry. This is the "Software Engineer" half — you ship the measurement infrastructure, not just a notebook.</td></tr>
+  <tr><td>ML / Post-Training</td><td>RLHF/RLAIF end to end: SFT → reward model → PPO/DPO. How preference data and post-training <em>shape</em> behavior, and why a behavior bug may live in data, not code.</td></tr>
+  <tr><td>Offline ↔ Online</td><td>Reconcile offline eval scores with online signals (A/B tests, usage telemetry). Reason about <em>why</em> they diverge — the single most senior skill on this team.</td></tr>
+</table>
+
+<hr>
+
+<h2>2. Defined Objectives to Excel <span style="font-size:0.8rem;color:var(--muted)">(the scorecard)</span></h2>
+
+<p>Priority legend: <span class="pill p-must">MUST</span> table-stakes &middot; <span class="pill p-strong">STRONG</span> separates you &middot; <span class="pill p-nice">EDGE</span> makes you memorable.</p>
+
+<table>
+  <tr><th>#</th><th>Objective — "I can…"</th><th>Priority</th></tr>
+  <tr><td>1</td><td>Recite the Model Spec's instruction hierarchy and walk a concrete helpful-vs-safe tradeoff cold.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>2</td><td>Design an eval for a fuzzy behavior (sycophancy / over-refusal / format-following): query set, rubric, autorater, human validation.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>3</td><td>Build an LLM-as-judge autorater and measure its agreement with human labels (Cohen's κ), then debug the disagreements.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>4</td><td>Explain RLHF end to end (SFT → reward model → PPO/DPO) and where each stage can inject a behavior.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>5</td><td>Reconcile an offline eval delta with an online A/B metric and reason about why they diverge (Goodhart, distribution shift).</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>6</td><td>Localize a bad behavior: is it the prompt, the post-training data, or an eval blind spot? Fix the right layer.</td><td><span class="pill p-must">MUST</span></td></tr>
+  <tr><td>7</td><td>Reason about the statistics of an eval: sample size, confidence intervals, multiple comparisons, false-positive risk.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>8</td><td>Build a human/hybrid rater pipeline — interface, task design, quality controls, gold questions.</td><td><span class="pill p-nice">EDGE</span></td></tr>
+  <tr><td>9</td><td>Critique an eval for construct validity, gaming, and distribution shift — say why a "90%" is fake.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+  <tr><td>10</td><td>Ship a public repo + short writeup for each of the above — evidence, not claims.</td><td><span class="pill p-strong">STRONG</span></td></tr>
+</table>
+
+<blockquote>
+<strong>The meta-objective:</strong> the team's currency is <em>trustworthy measurement of behavior</em>. "I care about alignment" is worth nothing; a sycophancy eval whose autorater you validated against human labels — and whose failure modes you can explain — is worth the interview.
+</blockquote>
+
+<hr>
+
+<h2>3. The Portfolio <span style="font-size:0.8rem;color:var(--muted)">(build in this order)</span></h2>
+
+<p>Four projects, escalating, each a public GitHub repo with a <code>README</code>, a results figure, and a ~300-word writeup. This <em>is</em> your "eval + model-behavior experience." Depth over breadth — one validated eval beats ten prompt-engineering demos.</p>
+
+<table>
+  <tr><th>#</th><th>Project</th><th>Proves</th><th>Core stack</th></tr>
+  <tr>
+    <td>P1</td>
+    <td><strong>Behavior Eval Harness.</strong> Pick one behavior (sycophancy, over-refusal, or instruction-following). Build a query set, a rubric, run 3–4 models, plot scores <em>with confidence intervals</em>. Ship the harness, not a notebook.</td>
+    <td>Obj 2, 7, 9. The flagship — it <em>is</em> the job.</td>
+    <td>Python, an eval framework (Inspect / promptfoo / homegrown), matplotlib</td>
+  </tr>
+  <tr>
+    <td>P2</td>
+    <td><strong>Autorater vs Humans.</strong> An LLM-as-judge grader for P1's behavior. Collect ~100 human labels, report agreement (Cohen's κ), calibration, and the disagreement failure modes.</td>
+    <td>Obj 3, 8. Shows you don't trust an autorater blindly.</td>
+    <td>Python, an LLM API, a labeling UI (Streamlit/Gradio)</td>
+  </tr>
+  <tr>
+    <td>P3</td>
+    <td><strong>RLHF-lite From Scratch.</strong> DPO (or reward model + PPO) on a small preference dataset. Show a <em>before/after</em> behavior shift measured on your P1 eval — the loop closing.</td>
+    <td>Obj 4, 6. You understand post-training, not just prompting.</td>
+    <td>PyTorch, TRL/Transformers, W&amp;B</td>
+  </tr>
+  <tr>
+    <td>P4</td>
+    <td><strong>Offline ↔ Online capstone.</strong> Simulate an A/B: two model variants, an offline eval, a proxy "online" metric (e.g. simulated user preference). Show where they agree, where they diverge, and diagnose why.</td>
+    <td>Obj 5, 7. Ties the thesis together — your <em>signature</em> piece.</td>
+    <td>Python, pandas, a stats layer (scipy/statsmodels)</td>
+  </tr>
+</table>
+
+<div class="definition">
+<strong>Repo quality bar (every project):</strong> reproducible (<code>requirements.txt</code> + seeded runs), one headline figure with error bars in the README, an <em>honest</em> "where this eval is gameable / where it breaks" section, and clean modular code (data / grader / harness separated). On this team, an eval you can't defend the validity of is worse than no eval — treat rigor as the product.</p>
+</div>
+
+<hr>
+
+<h2>4. How to Showcase It</h2>
+
+<table>
+  <tr><th>Surface</th><th>What to do</th></tr>
+  <tr><td>GitHub</td><td>Pin the 4 repos. Each README opens with the <em>result</em> (the scored plot + one-line claim), then method, then reproduction. Show the κ number and the CI — quantified rigor is the signal.</td></tr>
+  <tr><td>Writeups / Blog</td><td>One post per project ("Measuring sycophancy — and why my first autorater was measuring agreeableness instead"). Naming your <em>own eval's blind spot</em> is the strongest possible signal of eval maturity.</td></tr>
+  <tr><td>Résumé bullets</td><td>Quantified + linked: "Built a sycophancy eval; validated an LLM-judge to κ=0.71 vs human labels [repo]." Every bullet = a claim + a link that backs it.</td></tr>
+  <tr><td>Cover / outreach</td><td>Reference the <strong>Model Spec</strong> and a real behavior tradeoff by name. Connect P4 to their offline↔online reconciliation problem. Show you know what the team actually does day to day.</td></tr>
+  <tr><td>Interview narrative</td><td>One 90-second story per project: the behavior, the naive eval, the way it was gamed, the fix. Lead with the <em>eval that fooled you</em> — it proves you think adversarially about your own metrics.</td></tr>
+</table>
+
+<h3>Signaling do's and don'ts</h3>
+<ul>
+  <li><strong>Do</strong> report inter-rater agreement and confidence intervals — a raw "accuracy" with no κ and no CI reads as junior.</li>
+  <li><strong>Do</strong> show a behavior <em>shift</em> (P3): before/after on the same eval is the whole game.</li>
+  <li><strong>Don't</strong> present an autorater you never validated against humans. They will ask "how do you know the judge is right?"</li>
+  <li><strong>Don't</strong> confuse "the model scored 90%" with "the behavior is good." Construct validity is the interview.</li>
+</ul>
+
+<hr>
+
+<h2>5. Interview Prep Checklist</h2>
+
+<ul class="checklist">
+  <li>State the Model Spec instruction hierarchy (platform &gt; developer &gt; user) and give a case where they conflict.</li>
+  <li>Define sycophancy, over-refusal, and honesty/calibration — with a concrete failing example of each.</li>
+  <li>Design, out loud, an eval for "does the model over-refuse benign requests": query set, rubric, rater, significance.</li>
+  <li>Explain LLM-as-judge, its failure modes (position bias, verbosity bias, self-preference), and how you'd control them.</li>
+  <li>Compute/interpret Cohen's κ; explain why raw agreement overstates rater reliability.</li>
+  <li>Walk RLHF end to end: SFT → reward model → PPO vs DPO, and what a reward-model bug does to behavior.</li>
+  <li>Reconcile: offline eval says +3%, online A/B says flat — give three reasons and how you'd disambiguate.</li>
+  <li>Localize a bad behavior to prompt vs post-training vs eval-gap and justify the layer you'd fix.</li>
+  <li>Reason about multiple comparisons: you ran 40 evals, 2 are "significant" — now what?</li>
+  <li>Critique a public benchmark's construct validity and name one way a model could game it.</li>
+</ul>
+
+<hr>
+
+<h2>6. Suggested 8–12 Week Cadence (~6–10 hrs/wk)</h2>
+
+<table>
+  <tr><th>Weeks</th><th>Focus</th><th>Artifact</th></tr>
+  <tr><td>1–2</td><td>Read the Model Spec cover to cover; catalogue behaviors + tradeoffs; eval design basics</td><td>P1 stage 1: query set + rubric for one behavior</td></tr>
+  <tr><td>3–4</td><td>Autoraters, judge biases, inter-rater agreement, small human-label study</td><td>P1 finished + P2: autorater validated to a κ</td></tr>
+  <tr><td>5–7</td><td>RLHF/RLAIF, reward models, DPO/PPO (Sutton&amp;Barto Ch 13; TRL; InstructGPT + DPO papers)</td><td>P3: DPO run showing a before/after behavior shift</td></tr>
+  <tr><td>8–9</td><td>Experiment stats: CIs, power, multiple comparisons; A/B fundamentals</td><td>P4 stage 1: offline eval + simulated A/B harness</td></tr>
+  <tr><td>10–12</td><td>Offline↔online reconciliation; polish + writeups; mock behavior-debug interviews</td><td>P4 capstone + all 4 writeups polished</td></tr>
+</table>
+
+<hr>
+
+<p><em>Print this page. The through-line: every objective has a repo, and every repo produces a <strong>validated measurement of a behavior</strong> — that is exactly what the Model Behavior team ships. Master the four projects and you don't "apply" to the role; you already do the job.</em></p>
+
+</body>
+</html>

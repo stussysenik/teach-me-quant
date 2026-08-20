@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 2: Nash Equilibrium</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<h1>Lesson 2: Nash Equilibrium</h1>
+<p><span class="tag tag-math">Fundamentals</span> <span class="tag tag-gt">Game Theory</span> <span class="tag tag-rl">RL</span> <span class="tag tag-poker">Poker</span> <span class="tag tag-quant">Quant</span></p>
+
+<p>In Lesson 1 you learned that minimizing regret over thousands of repetitions makes a strategy stop wanting to change. The thing it converges <em>to</em> has a name: the <strong>Nash equilibrium</strong>. This is the single most important object in EquiLibre's world — it's what CFR computes, what a poker solver outputs, and the mental model for "what does an unexploitable market participant look like."</p>
+
+<div class="recall-pause">
+<p><strong>Recall first (Lesson 1):</strong> What is regret, and what strategy update did regret matching use? If you can't answer in one sentence, reread §2 of Lesson 1 before continuing — this lesson builds directly on it.</p>
+</div>
+
+<hr>
+
+<h2>1. The Setup: A Game</h2>
+
+<p>A game is three things: <strong>players</strong>, the <strong>actions</strong> each can take, and a <strong>payoff</strong> to each player for every combination of actions. That's it. Poker is a game. A market is a game. Rock-Paper-Scissors is a game.</p>
+
+<div class="definition">
+<strong>Strategy:</strong> A player's plan for choosing actions. A <em>pure</em> strategy picks one action deterministically. A <em>mixed</em> strategy \(\sigma_i\) is a probability distribution over actions — e.g. "Rock 40%, Paper 35%, Scissors 25%."
+</div>
+
+<p>We write \(\sigma = (\sigma_1, \sigma_2, \dots, \sigma_n)\) for the <strong>strategy profile</strong> — everyone's strategy at once. And \(\sigma_{-i}\) means "everyone's strategy <em>except</em> player \(i\)." This little minus-i notation is everywhere in game theory; get comfortable with it now.</p>
+
+<h3>Best Response</h3>
+
+<p>Before Nash, you need <strong>best response</strong> — this is just Lesson 1's EV maximization, renamed for the multiplayer setting.</p>
+
+<div class="definition">
+<strong>Best Response:</strong> Given what everyone else is doing (\(\sigma_{-i}\)), player \(i\)'s best response is the strategy that maximizes their own expected payoff:
+\[
+\text{BR}_i(\sigma_{-i}) = \arg\max_{\sigma_i} \; u_i(\sigma_i, \sigma_{-i})
+\]
+where \(u_i\) is player \(i\)'s expected utility (their EV).
+</div>
+
+<p>If your opponent in RPS plays Rock 60% of the time, your best response is pure <strong>Paper</strong> — it beats their most common move and never loses to it in expectation. Best response is the "exploit." It's what you do when you <em>know</em> the opponent's strategy.</p>
+
+<hr>
+
+<h2>2. Nash Equilibrium</h2>
+
+<p>Now the payoff. A Nash equilibrium is a strategy profile where <strong>everyone is simultaneously best-responding to everyone else</strong>. No one can improve their own EV by unilaterally changing their strategy.</p>
+
+<div class="definition">
+<strong>Nash Equilibrium:</strong> A profile \(\sigma^* = (\sigma_1^*, \dots, \sigma_n^*)\) is a Nash equilibrium if for every player \(i\) and every alternative strategy \(\sigma_i\):
+\[
+u_i(\sigma_i^*, \sigma_{-i}^*) \; \geq \; u_i(\sigma_i, \sigma_{-i}^*)
+\]
+In words: given what everyone else does, you're already playing your best response. Deviating can only hurt (or tie).
+</div>
+
+<p>The word "unilaterally" is the whole game. Nash doesn't say the outcome is <em>good</em> for anyone (see the Prisoner's Dilemma below). It says the outcome is <strong>stable</strong>: it's a fixed point of "everybody best-responds." That's why regret matching lands there — once regret is zero for every action, no one wants to deviate, which is exactly the definition above.</p>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>In Rock-Paper-Scissors (symmetric, zero-sum), what is the Nash equilibrium strategy? And why can't "always Rock" be a Nash equilibrium?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+Nash is <strong>uniform: 1/3 Rock, 1/3 Paper, 1/3 Scissors</strong> for both players. Any deviation is met by a counter, so no one gains.<br><br>
+"Always Rock" fails because the opponent's best response is "always Paper," and against Paper your best response is no longer Rock — someone always wants to deviate, so it isn't a fixed point.
+</div>
+</details>
+</div>
+
+<h3>Pure vs. Mixed, and Nash's Theorem</h3>
+
+<p>Some games have a Nash equilibrium in pure strategies (Prisoner's Dilemma). Some, like RPS, only have one in <em>mixed</em> strategies — you <strong>must</strong> randomize to be unexploitable. John Nash's 1950 theorem guarantees the payoff:</p>
+
+<blockquote>
+<strong>Nash's Existence Theorem:</strong> Every finite game (finite players, finite actions) has at least one Nash equilibrium in mixed strategies.
+</blockquote>
+
+<p>This is why "randomize your strategy" is not hand-waving — it's a mathematical necessity in games of imperfect information. A poker player who never bluffs and never randomizes is <em>exploitable</em>. So is a market maker who always quotes the same spread.</p>
+
+<hr>
+
+<h2>3. Two-Player Zero-Sum: The Special Case That Runs the Whole Field</h2>
+
+<p>EquiLibre's poker-AI lineage lives almost entirely in <strong>two-player zero-sum</strong> games — one player's gain is exactly the other's loss (\(u_1 = -u_2\)). This case is special because it's <em>tractable and unique in value</em>, thanks to von Neumann.</p>
+
+<div class="definition">
+<strong>Minimax Theorem (von Neumann, 1928):</strong> In a two-player zero-sum game, there's a unique game value \(v\), and
+\[
+v = \max_{\sigma_1} \min_{\sigma_2} u_1(\sigma_1, \sigma_2) = \min_{\sigma_2} \max_{\sigma_1} u_1(\sigma_1, \sigma_2)
+\]
+The order of max and min doesn't matter. Playing your equilibrium strategy guarantees at least \(v\) <em>no matter what the opponent does</em>.
+</div>
+
+<p>This is the deep reason a solved poker strategy is called <strong>GTO ("game-theory optimal")</strong>: it's the maximin strategy. It might not maximally punish a bad opponent (that's the exploit / best response), but it <em>cannot lose in expectation</em> to any opponent. Unexploitable ≠ maximally exploitative — hold that distinction, it's a favorite interview probe.</p>
+
+<h3>Exploitability: How Far From Nash Are You?</h3>
+
+<p>You can't always reach exact Nash on a huge game, so you measure how close you are. <strong>Exploitability</strong> is how much a perfectly-informed adversary could beat your strategy for.</p>
+
+<div class="definition">
+<strong>Exploitability</strong> of strategy \(\sigma_1\) (zero-sum): how much a best-responding opponent beats you by, relative to the game value:
+\[
+\text{expl}(\sigma_1) = v - \min_{\sigma_2} u_1(\sigma_1, \sigma_2)
+\]
+Nash equilibrium is the unique strategy with exploitability \(0\). CFR drives exploitability toward \(0\) over iterations — that curve <em>is</em> the standard way poker-AI papers report progress.
+</div>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>Your bot has exploitability of 5 milli-big-blinds per hand (mbb/h) against a perfect adversary. A teammate says "but it beat our random-bot by 200 mbb/h, so it's basically solved!" What's wrong with that reasoning?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+Beating a <em>weak</em> opponent by a lot says nothing about how close you are to Nash. Exploitability is measured against a <strong>best-responding</strong> adversary, not a random one. A high-variance exploitative bot can crush random play while still being very exploitable itself. Only the 5 mbb/h number — the worst-case gap — measures distance to equilibrium.
+</div>
+</details>
+</div>
+
+<hr>
+
+<h2>4. The Bridge: Regret Minimization → Nash</h2>
+
+<p>Here's the payoff that ties Lesson 1 to this one, and it is the intellectual core of EquiLibre's approach:</p>
+
+<blockquote>
+If two players each run a <strong>no-regret</strong> learning algorithm (like regret matching from Lesson 1) against each other in <strong>self-play</strong>, the <em>time-average</em> of their strategies converges to a Nash equilibrium of a two-player zero-sum game.
+</blockquote>
+
+<p>Read that again. You never wrote down "compute Nash equilibrium." You just told each player: <em>minimize your own regret</em>. Nash falls out as an emergent property of two selfish learners. That is precisely how Pluribus and Libratus were built — CFR is a no-regret algorithm run in self-play, and the equilibrium is the fixed point it can't stop drifting toward.</p>
+
+<p>The one subtlety worth memorizing: it's the <strong>average</strong> strategy over all iterations that converges, not the current one. The current strategy keeps cycling (think of it circling the equilibrium); averaging cancels the cycles out. This is why every CFR implementation tracks a separate <em>cumulative</em> strategy sum.</p>
+
+<div class="recall-pause">
+<p><strong>Connect it:</strong> In RL terms, self-play no-regret learning is two policies each doing policy improvement against a non-stationary opponent. Why doesn't that just diverge? Because the zero-sum structure + averaging gives you the minimax guarantee. Markets aren't cleanly zero-sum — hold that caveat; it's Lesson 4 material.</p>
+</div>
+
+<hr>
+
+<h2>5. Why EquiLibre Cares (Markets as Games)</h2>
+
+<ul>
+  <li><strong>A market is a game of imperfect information.</strong> Other participants have information and intentions you can't see (their inventory, their alpha, their urgency) — exactly like hidden cards.</li>
+  <li><strong>An "unexploitable" trading strategy</strong> is the market analog of a Nash/GTO poker strategy: one that can't be systematically picked off, even if it doesn't maximally exploit every dumb counterparty.</li>
+  <li><strong>Best response = the alpha.</strong> When you <em>can</em> model a counterparty's behavior (a predictable flow, a forced seller), deviating from Nash toward the exploit is where excess return lives. Great quant research is the disciplined search for exploitable structure.</li>
+  <li><strong>The tension is the job:</strong> exploit when you have an edge (best response), retreat to unexploitable when you don't (Nash). That trade-off, formalized, is what this whole track is teaching you to reason about.</li>
+</ul>
+
+<hr>
+
+<h2>Exercise: Turn Regret Matching Into a Nash Solver</h2>
+
+<div class="exercise">
+<h3>Self-Play Regret Matching → Nash for RPS</h3>
+<p>In Lesson 1 you played regret matching against a <em>fixed</em> opponent and found the exploit. Now make <strong>both</strong> players learn, and watch Nash emerge.</p>
+
+<ol>
+  <li>Instantiate <strong>two</strong> regret-matching agents (each with their own cumulative regret and cumulative strategy sum).</li>
+  <li>Each round: both sample from their <em>current</em> strategy, both compute counterfactual regret for all three actions against what the other actually played, both update.</li>
+  <li>Critically: accumulate each player's strategy into a running sum every iteration. The <strong>answer is the normalized average strategy</strong>, not the last one.</li>
+  <li>Run 10,000 rounds. The average strategies should both approach \([1/3, 1/3, 1/3]\) — the Nash equilibrium you predicted in §2.</li>
+  <li><strong>Stretch:</strong> plot exploitability of the average strategy vs. iteration. It should trend toward 0. That plot is a mini version of every poker-AI results figure.</li>
+</ol>
+</div>
+
+<pre><code>import numpy as np
+
+class RegretMatcher:
+    def __init__(self, n_actions=3):
+        self.cum_regret = np.zeros(n_actions)
+        self.cum_strategy = np.zeros(n_actions)
+
+    def strategy(self):
+        pos = np.maximum(self.cum_regret, 0)
+        if pos.sum() > 0:
+            return pos / pos.sum()
+        return np.ones_like(pos) / len(pos)   # uniform fallback
+
+    def observe(self, action_utilities, played):
+        # action_utilities[a] = counterfactual EV if you'd played a
+        regret = action_utilities - action_utilities[played]
+        self.cum_regret += regret
+
+    def accumulate(self, strat):
+        self.cum_strategy += strat
+
+    def average_strategy(self):
+        return self.cum_strategy / self.cum_strategy.sum()
+
+# RPS payoff for row player: A[i][j] = utility of row action i vs col action j
+A = np.array([[0, -1, 1],
+              [1,  0, -1],
+              [-1, 1, 0]])
+
+p1, p2 = RegretMatcher(), RegretMatcher()
+rng = np.random.default_rng(0)   # seeded, per house rules
+
+for _ in range(10_000):
+    s1, s2 = p1.strategy(), p2.strategy()
+    p1.accumulate(s1); p2.accumulate(s2)
+    a1 = rng.choice(3, p=s1)
+    a2 = rng.choice(3, p=s2)
+    # counterfactual utilities for each player against opponent's ACTUAL action
+    p1.observe(A[:, a2], a1)
+    p2.observe(-A[a1, :], a2)   # zero-sum: col player's payoff is -A
+
+print("P1 avg:", p1.average_strategy().round(3))
+print("P2 avg:", p2.average_strategy().round(3))
+# Expect both ~ [0.333, 0.333, 0.333]
+</code></pre>
+
+<p>Type it yourself, run it, and confirm the averages converge. Then break it deliberately — read the <em>current</em> strategy instead of the average and watch it fail to settle. Feeling that difference in your hands is worth more than re-reading this lesson.</p>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>You can now define Nash equilibrium, best response, and exploitability, and you've seen Nash emerge from self-play regret minimization. Next lesson: <strong>Extensive-Form Games &amp; Kuhn Poker</strong> — how to represent sequential, imperfect-information games as trees with information sets, and how full CFR (not just regret matching) solves them. That's the direct on-ramp to writing a real poker bot.</p>
+
+<div class="next-steps">
+<h3>Primary Source</h3>
+<p>Read Shoham &amp; Leyton-Brown, <a href="http://www.masfoundations.org/"><em>Multiagent Systems</em></a>, Ch. 3 (normal-form games, Nash equilibrium, minimax) — the free canonical treatment. Then re-read <a href="http://modelai.gettysburg.edu/2013/cfr/cfr.pdf">Neller &amp; Lanctot's CFR tutorial</a> §4–5, where regret matching becomes full CFR on Kuhn poker — the exact next step.</p>
+
+<h3>Follow up</h3>
+<p>Run the exercise, then bring me your convergence plot (or your confusion). Want me to grill you on the Nash vs. best-response distinction before moving on? Say "grill me."</p>
+</div>
+
+<script>
+// MathJax for LaTeX rendering
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</body>
+</html>

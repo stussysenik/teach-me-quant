@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lesson 3: TCA & Fintech State — Ramp iOS</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+<h1>Lesson 3: TCA &amp; Fintech State Management</h1>
+<p><span class="tag tag-gt">Ramp</span> <span class="tag tag-rl">TCA</span> <span class="tag tag-poker">SwiftUI</span> <span class="tag tag-quant">Fintech</span> <span class="tag tag-math">State</span></p>
+
+<p>Ramp's iOS app lets thousands of businesses manage billions in spend. The app uses <strong>The Composable Architecture (TCA)</strong> to manage complex financial state — transactions that reconcile, cards that freeze, approvals that cascade. This lesson covers the TCA patterns you'll need and how fintech domain complexity shapes architecture choices.</p>
+
+<hr>
+
+<h2>1. TCA Core: Reducer, Store, Effect</h2>
+
+<div class="definition">
+<strong>Reducer:</strong> A pure function <code>(State, Action) -> Effect&lt;Action&gt;</code>. It describes how state changes in response to actions, and what side effects to perform. The Reducer is the unit of feature logic.
+</div>
+
+<p>Here's the skeleton of a TCA feature that Ramp might use for transaction categorization:</p>
+
+<pre><code>import ComposableArchitecture
+
+@Reducer
+struct TransactionCategorization {
+    @ObservableState
+    struct State: Equatable {
+        var transactions: IdentifiedArrayOf&lt;Transaction&gt; = []
+        var selectedCategory: Category?
+        var isLoading = false
+        @Presents var alert: AlertState&lt;Action.Alert&gt;?
+    }
+
+    enum Action {
+        case categorize(Transaction.ID, Category)
+        case categorizeResponse(Transaction.ID, Result&lt;Transaction, Error&gt;)
+        case alert(PresentationAction&lt;Action.Alert&gt;)
+    }
+
+    @Dependency(\.categorizationAPI) var api
+
+    var body: some ReducerOf&lt;Self&gt; {
+        Reduce { state, action in
+            switch action {
+            case let .categorize(id, category):
+                state.transactions[id: id]?.status = .categorizing
+                return .run { send in
+                    let result = await Result { try await api.categorize(id, category) }
+                    await send(.categorizeResponse(id, result))
+                }
+            case let .categorizeResponse(id, .success(updated)):
+                state.transactions[id: id] = updated
+                return .none
+            case let .categorizeResponse(_, .failure(error)):
+                state.alert = AlertState { TextState(error.localizedDescription) }
+                return .none
+            case .alert(.dismiss):
+                state.alert = nil
+                return .none
+            }
+        }
+        .ifLet(\.$alert, action: \.alert)
+    }
+}</code></pre>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>Why does <code>categorizeResponse</code> use <code>.run</code> instead of <code>.fireAndForget</code>? What happens if the user navigates away before the response arrives?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+<code>.run</code> gives you a cancellation handle — if the user navigates away, the effect is automatically cancelled (assuming the feature is torn down). <code>.fireAndForget</code> would keep the network call running even after the feature is dismissed, potentially updating stale state or causing a runtime warning about orphaned effects.
+</div>
+</details>
+</div>
+
+<hr>
+
+<h2>2. Dependency Injection in TCA</h2>
+
+<p>TCA's DependencyClient pattern is how you provide live, test, and preview values for every external dependency. At Ramp, this is critical for financial APIs where you can't hit production from tests.</p>
+
+<pre><code>struct CategorizationAPI: DependencyKey {
+    static let liveValue = CategorizationAPIClient(
+        categorize: { id, category in
+            let url = URL(string: "https://api.ramp.com/v1/transactions/\(id)/categorize")!
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            // ... network implementation ...
+        }
+    )
+
+    static let testValue = CategorizationAPIClient(
+        categorize: { _, _ in
+            unimplemented("categorize")
+        }
+    )
+
+    static let previewValue = CategorizationAPIClient(
+        categorize: { id, category in
+            Transaction(id: id, amount: 42.50, category: category, status: .categorized)
+        }
+    )
+}
+
+extension DependencyValues {
+    var categorizationAPI: CategorizationAPIClient {
+        get { self[CategorizationAPI.self] }
+        set { self[CategorizationAPI.self] = newValue }
+    }
+}</code></pre>
+
+<div class="definition">
+<strong>Rule:</strong> Every dependency client has three values — <code>liveValue</code>, <code>testValue</code>, <code>previewValue</code>. Features never reference real services directly. This is what makes TCA features instantly testable and previewable.
+</div>
+
+<hr>
+
+<h2>3. Navigation on Ramp's App</h2>
+
+<p>Fintech apps have complex navigation — you might be on a transaction list, tap a card to see details, tap a merchant to see all transactions there, then tap an attachment. TCA handles this with <code>StackState</code>.</p>
+
+<table>
+  <tr><th>Pattern</th><th>When to Use</th></tr>
+  <tr><td><code>StackState</code> / <code>StackAction</code></td><td>Programmatic push/pop navigation — deep links, back-swipe rejection, multi-step flows</td></tr>
+  <tr><td><code>.sheet(item:)</code></td><td>Modal presentation — scan a receipt, add a note, one-off forms</td></tr>
+  <tr><td><code>.fullScreenCover</code></td><td>Full-screen takeover — onboarding, KYC flow, card activation</td></tr>
+  <tr><td><code>.popover</code></td><td>iPad contextual menus — quick actions on a transaction</td></tr>
+</table>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>A user is in a transaction detail screen and taps "Report a dispute." This opens a multi-step flow: reason → evidence upload → confirmation. If the user hits back, they should return to the detail screen with the dispute status shown. Which navigation pattern?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+<strong>StackState with a child feature.</strong> Push a <code>DisputeFlow</code> reducer onto the stack. Each step is a child state within <code>DisputeFlow</code>. When the flow completes or is dismissed, pop back to the parent — the detail screen re-renders with the updated dispute status from its own state.
+</div>
+</details>
+</div>
+
+<hr>
+
+<h2>4. Financial State: Real-World Challenges</h2>
+
+<p>Ramp's state doesn't fit neatly into simple CRUD. Financial data has invariants that must hold:</p>
+
+<ul>
+  <li><strong>Balance consistency:</strong> Sum of all transaction amounts must match the account balance.</li>
+  <li><strong>Authorization → settlement:</strong> A pending charge becomes a settled charge — but the amount can change.</li>
+  <li><strong>Optimistic vs. confirmed:</strong> Show the user the happy path immediately, reconcile when the server confirms.</li>
+  <li><strong>Offline resilience:</strong> Categorize transactions offline, sync when connectivity returns.</li>
+</ul>
+
+<blockquote>
+"Financial state is not just state — it's a ledger. Every mutation has an audit trail. TCA's reducer pattern makes this explicit: every action is logged, every state change is deterministic, and you can replay any user's session to debug."
+</blockquote>
+
+<hr>
+
+<h2>5. Testing TCA Features</h2>
+
+<p>TCA provides <code>TestStore</code> for deterministic testing. This is especially powerful at Ramp where financial correctness is paramount.</p>
+
+<pre><code>func testCategorizeTransaction() async {
+    let store = await TestStore(initialState: TransactionCategorization.State(
+        transactions: [.mock(id: "txn_1", amount: 150.00)]
+    )) {
+        TransactionCategorization()
+    } withDependencies: {
+        $0.categorizationAPI.categorize = { _, category in
+            .mock(id: "txn_1", amount: 150.00, category: category)
+        }
+    }
+
+    await store.send(.categorize("txn_1", .officeSupplies)) {
+        $0.transactions[id: "txn_1"]?.status = .categorizing
+    }
+
+    await store.receive(\.categorizeResponse.success) {
+        $0.transactions[id: "txn_1"]?.category = .officeSupplies
+        $0.transactions[id: "txn_1"]?.status = .categorized
+    }
+}</code></pre>
+
+<div class="quiz">
+<h3>Quick Check</h3>
+<p>What happens if the API call succeeds but returns an unexpected category — say, the backend reclassifies "Uber" from Transportation to Travel? How would you test for this?</p>
+<details>
+<summary>Answer</summary>
+<div class="answer">
+Add a <strong>reconciliation step</strong> in the reducer that compares the requested category with the server's response. If they differ, surface an alert: "The transaction was categorized as Travel (not Transportation). Accept or re-categorize?"<br><br>
+Test by mocking the API to return a different category than requested and asserting on the alert state.
+</div>
+</details>
+</div>
+
+<hr>
+
+<h2>What's Next</h2>
+
+<p>Review the <a href="../reference/ramp-ios-engineer-reference.html">Ramp iOS Engineer reference sheet</a> for the compressed version. Then drill TCA patterns with the Anki deck.</p>
+
+<div class="next-steps">
+<h3>Primary Sources</h3>
+<p><a href="https://pointfreeco.github.io/swift-composable-architecture/main/documentation/composablearchitecture/">TCA Docs</a> — The official documentation. Read the reducers, effects, and testing guides.</p>
+<p><a href="https://engineering.ramp.com/">Ramp Engineering Blog</a> — Real-world posts on their mobile architecture and infrastructure.</p>
+
+<h3>Follow Up</h3>
+<p>Want to design a TCA feature together? Walk through a specific fintech flow? Ask.</p>
+</div>
+
+<script>
+MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" async></script>
+</body>
+</html>

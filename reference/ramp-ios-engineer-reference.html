@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ramp iOS Engineer — Interview Reference</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  body { max-width: 800px; }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; background: var(--code-bg); }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "☐ "; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>Ramp iOS Engineer — Mobile Engineer, iOS</h1>
+<p><span class="tag tag-quant">Mid/Senior</span> <span class="tag tag-gt">SwiftUI</span> <span class="tag tag-rl">TCA</span> <span class="tag tag-poker">Fintech</span> <span class="tag tag-math">$189K-$330K</span></p>
+
+<p>Quick-reference for the Ramp iOS Engineer interview. Use alongside the Anki deck and lessons for targeted prep.</p>
+
+<hr>
+
+<h2>1. Role Snapshot</h2>
+
+<table>
+  <tr><th>Dimension</th><th>Detail</th></tr>
+  <tr><td>Team</td><td>Mobile Engineering — core iOS team for Ramp's financial operations platform</td></tr>
+  <tr><td>Level</td><td>Mid/Senior (min 1 year mobile experience)</td></tr>
+  <tr><td>Comp</td><td>$189K – $330K + equity</td></tr>
+  <tr><td>Locations</td><td>New York (HQ), San Francisco, Remote (US/Canada)</td></tr>
+  <tr><td>Stack</td><td>Swift, SwiftUI, TCA, Bazel, OpenAPI, Buildkite</td></tr>
+  <tr><td>Domain</td><td>Fintech — corporate cards, expense management, bill payments, accounting automation</td></tr>
+</table>
+
+<h2>2. Interview Topics</h2>
+
+<table>
+  <tr><th>Area</th><th>Weight</th><th>Key Concepts</th></tr>
+  <tr>
+    <td>SwiftUI + Swift</td>
+    <td>High</td>
+    <td>@Observable, navigation, layout system, Swift concurrency, property wrappers, identity</td>
+  </tr>
+  <tr>
+    <td>The Composable Architecture</td>
+    <td>High</td>
+    <td>Reducer, Store, Effect, navigation, dependency injection, testing</td>
+  </tr>
+  <tr>
+    <td>Fintech Domain</td>
+    <td>High</td>
+    <td>payments lifecycle, spend management, accounting, compliance, fraud</td>
+  </tr>
+  <tr>
+    <td>Architecture & Scale</td>
+    <td>Medium</td>
+    <td>Bazel, modularization, codebase scaling, engineering standards</td>
+  </tr>
+  <tr>
+    <td>AI & Intelligent Agents</td>
+    <td>Medium</td>
+    <td>AI integration, agent patterns, LLM reliability, prompt engineering</td>
+  </tr>
+  <tr>
+    <td>Product Engineering</td>
+    <td>Medium</td>
+    <td>feature launch, cross-functional collab, code review, A/B testing</td>
+  </tr>
+  <tr>
+    <td>Full-Stack Awareness</td>
+    <td>Low</td>
+    <td>React, Python/Flask, SQL, OpenAPI, Buildkite</td>
+  </tr>
+</table>
+
+<h2>3. TCA (The Composable Architecture)</h2>
+
+<div class="definition">
+<strong>Reducer</strong> — A pure function <code>(State, Action) -> Effect&lt;Action&gt;</code> that describes how state evolves and what effects to run. The core unit of TCA logic.
+</div>
+
+<table>
+  <tr><th>Component</th><th>Role</th><th>Key API</th></tr>
+  <tr><td>Reducer</td><td>Pure state transition</td><td><code>reduce(into:action:)</code> → <code>Effect</code></td></tr>
+  <tr><td>Store</td><td>Runtime that runs reducers</td><td><code>StoreOf&lt;Feature&gt;</code>, <code>store.send(.action)</code></td></tr>
+  <tr><td>Effect</td><td>Side effect wrapper</td><td><code>.run</code>, <code>.send</code>, <code>.fireAndForget</code>, <code>.cancel</code></td></tr>
+  <tr><td>DependencyClient</td><td>Abstracted external dependencies</td><td><code>@Dependency(\.api)</code>, live/test/preview</td></tr>
+  <tr><td>StackState/StackAction</td><td>Navigation stack management</td><td><code>.navigationDestination</code>, push/pop</td></tr>
+  <tr><td>TestStore</td><td>Deterministic test harness</td><td>Assert state changes, received actions, clock control</td></tr>
+</table>
+
+<h3>Key TCA Patterns</h3>
+<ul>
+  <li><strong>Feature decomposition:</strong> Split large reducers into child features using <code>Scope</code> and <code>.ifLet</code></li>
+  <li><strong>Dependency injection:</strong> Register live/test/preview values — never call singletons directly</li>
+  <li><strong>Navigation:</strong> Use <code>StackState</code> for programmatic push, <code>.sheet</code> for modals</li>
+  <li><strong>Performance:</strong> Equatable conformance on state, <code>.animation</code>, <code>ViewStore</code> scoping</li>
+</ul>
+
+<h2>4. SwiftUI Deep</h2>
+
+<table>
+  <tr><th>Concept</th><th>Key Insight</th></tr>
+  <tr><td>View identity</td><td>Stable identity via id(:) or stable structural identity → correct animations and state preservation</td></tr>
+  <tr><td>@Observable</td><td>Property-level observation. Only accessed properties trigger view updates.</td></tr>
+  <tr><td>Layout priority</td><td>Higher priority views get first pass at remaining space. Use <code>.layoutPriority(1)</code></td></tr>
+  <tr><td>EquatableView</td><td>Avoid redundant body evaluation when view == view</td></tr>
+  <tr><td>@Bindable</td><td>Creates bindings from @Observable properties</td></tr>
+  <tr><td>AnyLayout</td><td>Crossfade between HStack/VStack based on size class</td></tr>
+</table>
+
+<h2>5. Fintech Domain</h2>
+
+<table>
+  <tr><th>Concept</th><th>Description</th></tr>
+  <tr><td>Payments lifecycle</td><td>Authorization → Capture → Settlement → Reconciliation</td></tr>
+  <tr><td>Spend management</td><td>Corporate cards, expense policies, approval workflows, receipt matching</td></tr>
+  <tr><td>Accounting automation</td><td>GL coding, categorization, ERP integration (QuickBooks, NetSuite, Xero)</td></tr>
+  <tr><td>Payment rails</td><td>ACH (3-5 days), wire (same-day), check (physical/digital), real-time payments</td></tr>
+  <tr><td>Compliance</td><td>KYC, AML, SOC 2, PCI DSS, Reg Z (lending)</td></tr>
+  <tr><td>Fraud detection</td><td>Rules engine, ML scoring, anomaly detection, velocity checks</td></tr>
+</table>
+
+<h2>6. AI Integration Patterns</h2>
+
+<table>
+  <tr><th>Pattern</th><th>Fintech Use Case</th></tr>
+  <tr><td>Receipt scanning</td><td>Vision + LLM to extract merchant, amount, category from photos</td></tr>
+  <tr><td>Smart categorization</td><td>ML model predicts GL codes from transaction metadata</td></tr>
+  <tr><td>Anomaly detection</td><td>Flag unusual spend patterns for compliance review</td></tr>
+  <tr><td>Agent-based workflows</td><td>AI agent handles dispute resolution, payment scheduling</td></tr>
+  <tr><td>Structured extraction</td><td>LLM outputs JSON for invoice parsing, expense report generation</td></tr>
+</table>
+
+<h2>7. Interview Prep Checklist</h2>
+
+<ul class="checklist">
+  <li>Can you build a SwiftUI form with TCA state management from scratch?</li>
+  <li>Can you explain how @Observable differs from @StateObject in trigger granularity?</li>
+  <li>Can you design a dependency client for a payment API with live/test values?</li>
+  <li>Can you walk through the full payments lifecycle in a corporate card context?</li>
+  <li>Can you describe how Bazel's remote cache works and when cache misses occur?</li>
+  <li>Can you design a feature that uses AI to categorize transactions from receipts?</li>
+  <li>Can you explain TCA navigation: StackState vs sheet vs fullScreenCover?</li>
+  <li>Can you talk through how you'd improve cold start time in a SwiftUI app?</li>
+</ul>
+
+<hr>
+
+<p><em>Print this page for quick reference. Pair with the Anki deck and interview lessons for structured prep.</em></p>
+
+</body>
+</html>
